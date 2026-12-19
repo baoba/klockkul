@@ -1,0 +1,50 @@
+# Maskoten
+
+Lägg tre bilder här, med exakt dessa namn:
+
+| Fil | Används när |
+|---|---|
+| `neutral.png` | Väntar på att barnet ska ställa klockan |
+| `glad.png` | Rätt svar (studsar) och på start- och slutskärmen |
+| `fundersam.png` | Fel svar (lutar på huvudet, uppmuntrande – inte ledsen) |
+| `tummeupp_glad.png` | Rätt på andra försöket |
+| `tummeupp_cool.png` | Rätt efter hjälp |
+| `hoppar.png` | Omgången klar |
+| `flagga.png` | Startskärmen och första uppgiften i en omgång |
+
+Bilderna i den här mappen är förminskade och beskurna. Fullstora original ligger i `original/`
+(de första, platta bilderna i `original/v1-platt/`).
+
+Så fort alla tre finns ersätter de den gula platshållaren automatiskt.
+
+## Tips för Nano Banana
+
+- **Genomskinlig bakgrund** (PNG). Om verktyget inte klarar det: be om helt vit bakgrund och ta bort den efteråt (t.ex. Förhandsvisning → Ta bort bakgrund på Macen).
+- **Kvadratiskt format**, minst 512 × 512 px, figuren centrerad med lite luft runt om.
+- **Skapa först en bild du gillar**, och be sedan om de andra två med den som referens ("same character, same style, now happy / now thinking"), så ser det ut som samma figur.
+- Uttrycket ska synas även när bilden är liten (ca 120 px): stora ögon, tydlig mun.
+
+Exempel på prompt:
+
+> A cute, round, friendly cartoon mascot for a kids' app that teaches how to read a clock. Soft rounded shapes, bright cheerful colors, big expressive eyes, simple flat illustration style, thick soft outlines. Full body, centered, transparent background, no text. Expression: neutral and friendly, smiling slightly.
+
+Byt sista meningen för de andra två:
+- glad: *"Expression: overjoyed, jumping with arms up, huge smile."*
+- fundersam: *"Expression: curious and thoughtful, head tilted, one hand on chin, encouraging — not sad."*
+
+## Utstyrslar (slumpas varje omgång)
+
+Varje omgång får Miso en slumpad utstyrsel (aldrig samma två omgångar i rad).
+Startskärmen visar alltid den vanliga Miso.
+
+| Utstyrsel | Filer |
+|---|---|
+| keps | `neutral_keps.png`, `fundersam_keps.png`, `tummeupp_keps.png` |
+| rymd | `neutral_rymd.png`, `fundersam_rymd.png`, `tummeupp_rymd.png` |
+
+`neutral_` visas när Miso väntar på svar, `fundersam_` vid fel svar och `tummeupp_`
+vid rätt svar och när omgången är klar.
+
+**Ny utstyrsel:** lägg tre bilder i samma format (1728×2304, genomskinlig bakgrund) i
+`original/` med namnen `neutral_NAMN.png`, `fundersam_NAMN.png` och `tummeupp_NAMN.png`,
+och be Claude lägga in dem.

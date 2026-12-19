@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Klockkul">
+<meta name="theme-color" content="#DCF0FF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-512.png">
+<title>Klockkul</title>
+<link rel="stylesheet" href="style.css?v=27">
+</head>
+<body>
+
+<!-- START -->
+<section id="start" class="screen active">
+  <header class="start-head">
+    <div class="mascot-slot" data-mood="glad"></div>
+    <div class="title">
+      <h1>Klockkul</h1>
+      <p class="sub">Lär dig klockan tillsammans med Miso!</p>
+    </div>
+    <div class="star-badge"><span class="star">★</span><span class="star-count" data-stars>0</span></div>
+  </header>
+
+  <h2>Välj spel</h2>
+  <div class="modes" id="modes">
+    <button class="mode" data-mode="dela">
+      <span class="mode-icon"><svg viewBox="-24 -24 48 48" width="46" height="46"><circle r="21" fill="rgba(255,255,255,.35)"/><path d="M0 0 L0 -21 A21 21 0 0 1 21 0 Z" fill="#fff"/><path d="M0 0 L21 0 A21 21 0 0 1 0 21 Z" fill="rgba(255,255,255,.7)"/></svg></span>
+      <span class="mode-name">Dela klockan</span>
+      <span class="mode-desc">Hel, halv och kvart</span>
+    </button>
+    <button class="mode" data-mode="ord">
+      <span class="mode-icon">Aa</span>
+      <span class="mode-name">Ord</span>
+      <span class="mode-desc">Läs orden och ställ klockan</span>
+    </button>
+    <button class="mode" data-mode="digital">
+      <span class="mode-icon digital-font">7:45</span>
+      <span class="mode-name">Digital</span>
+      <span class="mode-desc">Läs digital tid och ställ klockan</span>
+    </button>
+  </div>
+
+  <h2>Välj nivå</h2>
+  <div class="levels" id="levels"></div>
+
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen">
+  <div class="topbar">
+    <button class="round-btn" id="homeBtn" aria-label="Till start">
+      <svg viewBox="0 0 24 24" width="28" height="28"><path d="M3 11.5 12 4l9 7.5M6 10v9h4.5v-5h3v5H18v-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="progress" id="progress"></div>
+    <button class="pill-btn hidden" id="h24Toggle">13–24</button>
+    <button class="pill-btn" id="minToggle">Minuter</button>
+    <div class="star-badge small"><span class="star">★</span><span id="roundStars">0</span></div>
+  </div>
+
+  <div class="play">
+    <div class="clock-wrap" id="clockWrap">
+      <svg id="clock" viewBox="-200 -200 400 400" aria-label="Analog klocka"></svg>
+    </div>
+
+    <div class="panel">
+      <div class="mascot-slot" id="gameMascot" data-mood="normal"></div>
+      <div class="stack">
+      <!-- Miso pratar: uppgiften och svaren på samma ställe -->
+      <div class="bubble" id="bubble">
+        <div class="prompt-label" id="promptLabel">Kan du ställa klockan på</div>
+        <div class="prompt-row">
+          <div id="prompt" class="prompt">…</div>
+        </div>
+        <div id="promptExtra" class="prompt-extra"></div>
+        <div id="sayText" class="say"></div>
+      </div>
+
+      <div class="piece-bar hidden" id="pieceBar"></div>
+
+      <div class="actions">
+        <button id="doneBtn" class="big-btn">Klar</button>
+        <button id="revealBtn" class="big-btn alt hidden">Visa svaret</button>
+        <button id="nextBtn" class="big-btn next hidden">Nästa</button>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- END -->
+<section id="end" class="screen">
+  <div class="end-card">
+    <div class="mascot-slot big" data-mood="glad"></div>
+    <h1>Omgången klar!</h1>
+    <div class="medal" id="medal"></div>
+    <p class="end-stars"><span class="star">★</span> <span id="endStars">0</span> av 30 stjärnor</p>
+    <div class="end-btns">
+      <button id="againBtn" class="big-btn">Spela igen</button>
+      <button id="toStartBtn" class="big-btn alt">Till start</button>
+    </div>
+  </div>
+</section>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script src="dela.js?v=27"></script>
+<script src="app.js?v=27"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+// Nätverk först, cache som reserv – så appen fungerar offline men alltid hämtar nyaste versionen när det går.
+const CACHE = 'klockkul-v17';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'dela.js', 'manifest.webmanifest',
+  'mascot/neutral.png', 'mascot/glad.png', 'mascot/fundersam.png', 'mascot/hoppar.png',
+  'mascot/flagga.png', 'mascot/tummeupp_glad.png', 'mascot/tummeupp_cool.png',
+  'mascot/neutral_keps.png', 'mascot/fundersam_keps.png', 'mascot/tummeupp_keps.png',
+  'mascot/neutral_rymd.png', 'mascot/fundersam_rymd.png', 'mascot/tummeupp_rymd.png', 'icon-512.png', 'apple-touch-icon.png'];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(FILES.map(f => c.add(f)))));
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', e => {
+  e.respondWith(fetch(e.request).then(r => {
+    const copy = r.clone();
+    caches.open(CACHE).then(c => c.put(e.request, copy));
+    return r;
+  }).catch(() => caches.match(e.request)));
+});

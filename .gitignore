@@ -1,0 +1,6 @@
+# Systemfiler
+.DS_Store
+
+# Originalbilder i full storlek – appen använder de nedskalade kopiorna
+mascot/original/
+bakgrunder/
