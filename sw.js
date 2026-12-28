@@ -1,5 +1,5 @@
 // Nätverk först, cache som reserv – så appen fungerar offline men alltid hämtar nyaste versionen när det går.
-const CACHE = 'klockkul-v71';
+const CACHE = 'klockkul-v72';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'dela.js', 'garderob.js', 'varldar.js', 'manifest.webmanifest',
   'kartor/klippkullarna.jpg', 'kartor/molntopparna.jpg', 'kartor/glitterfallen.jpg', 'kartor/soloknen.jpg',
   'kartor/svampgruvorna.jpg', 'kartor/lavatrasket.jpg', 'kartor/blomoarna.jpg', 'kartor/stjarnvarlden.jpg', 'kartor/varldskartan.jpg',
@@ -14,7 +14,11 @@ const FILES = ['./', 'index.html', 'style.css', 'app.js', 'dela.js', 'garderob.j
   'mascot/neutral_darth_vader.png', 'mascot/staende_darth_vader.png',
   'mascot/neutral_julgran.png', 'mascot/staende_julgran.png',
   'mascot/neutral_ufo.png', 'mascot/staende_ufo.png',
-  'mascot/neutral_astrobot.png', 'mascot/staende_astrobot.png'];
+  'mascot/neutral_astrobot.png', 'mascot/staende_astrobot.png',
+  'mascot/neutral_klattrare.png', 'mascot/staende_klattrare.png',
+  'mascot/neutral_ninja.png', 'mascot/staende_ninja.png',
+  'mascot/neutral_punkare.png', 'mascot/staende_punkare.png',
+  'mascot/neutral_turtle.png', 'mascot/staende_turtle.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(FILES.map(f => c.add(f)))));
   self.skipWaiting();

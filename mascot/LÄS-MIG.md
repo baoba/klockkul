@@ -47,7 +47,7 @@ Miso har på sig den valda utstyrseln i hela appen. Namn, pris och krav står i 
 |---|---|
 | keps | `neutral_keps.png`, `fundersam_keps.png`, `tummeupp_keps.png` |
 | rymd | `neutral_rymd.png`, `fundersam_rymd.png`, `tummeupp_rymd.png` |
-| fotboll, rosa, minecraft, dracula, darth_vader, julgran, ufo, astrobot | `neutral_NAMN.png`, `staende_NAMN.png` (en enda bild i alla lägen) |
+| fotboll, rosa, minecraft, dracula, darth_vader, julgran, ufo, astrobot, klattrare, ninja, punkare, turtle | `neutral_NAMN.png`, `staende_NAMN.png` (en enda bild i alla lägen) |
 
 `neutral_` visas när Miso väntar på svar, `fundersam_` vid fel svar och `tummeupp_`
 vid rätt svar och när omgången är klar.

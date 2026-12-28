@@ -40,13 +40,17 @@ function standing(name) {
 const OUTFITS = [
   { id: 'vanlig', name: 'Vanliga Miso',     world: 1, levels: 0, price: 0,   face: [252, 146, 292], images: MASCOT_IMAGES },
   { id: 'keps',   name: 'Keps och ryggsäck', world: 1, levels: 2, price: 50,  face: [252, 146, 292], images: outfit('keps') },
+  { id: 'klattrare', name: 'Klättrare', world: 1, levels: 4, price: 80, face: [343, 193, 208], images: standing('klattrare') },
   { id: 'rymd',   name: 'Rymddräkt',        world: 2, levels: 2, price: 120, face: [229, 136, 268], images: outfit('rymd') },
   { id: 'fotboll', name: 'Fotbollsspelare', world: 3, levels: 2, price: 80, face: [341, 189, 208], images: standing('fotboll') },
+  { id: 'punkare', name: 'Punkare', world: 3, levels: 4, price: 100, face: [350, 185, 228], images: standing('punkare') },
   { id: 'rosa', name: 'Rosa mysdräkt', world: 4, levels: 2, price: 80, face: [334, 190, 228], images: standing('rosa') },
+  { id: 'ninja', name: 'Ninja', world: 4, levels: 4, price: 100, face: [356, 191, 211], images: standing('ninja') },
   { id: 'minecraft', name: 'Minecraft', world: 5, levels: 2, price: 100, face: [345, 194, 204], images: standing('minecraft') },
   { id: 'dracula', name: 'Dracula', world: 5, levels: 4, price: 100, face: [349, 266, 170], images: standing('dracula') },
   { id: 'darth_vader', name: 'Darth Vader', world: 6, levels: 2, price: 120, face: [358, 238, 194], images: standing('darth_vader') },
   { id: 'julgran', name: 'Julgran', world: 7, levels: 2, price: 100, face: [342, 196, 210], images: standing('julgran') },
+  { id: 'turtle', name: 'Turtle', world: 7, levels: 4, price: 120, face: [348, 197, 211], images: standing('turtle') },
   { id: 'ufo', name: 'Ufo', world: 8, levels: 2, price: 120, face: [341, 181, 226], images: standing('ufo') },
   { id: 'astrobot', name: 'Astro Bot', world: 8, levels: 4, price: 150, face: [348, 193, 213], images: standing('astrobot') },
 ];
