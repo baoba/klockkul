@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-512.png">
 <title>Klockkul</title>
-<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="style.css?v=64">
 </head>
 <body>
 
@@ -23,31 +23,35 @@
       <p id="worldLabel">Värld 1</p>
       <h1 id="worldName"></h1>
     </div>
-    <button class="wardrobe-btn" id="trainBtn">Träna fritt</button>
-    <button class="wardrobe-btn" id="wardrobeBtn">
+    <button class="game-btn green" id="trainBtn">Träna fritt</button>
+    <button class="wardrobe-btn game-btn blue" id="wardrobeBtn">
       <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M9 7a3 3 0 1 1 3 3v2.2M12 12.2 2.8 18.4c-.9.6-.5 1.6.5 1.6h17.4c1 0 1.4-1 .5-1.6Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Garderob
     </button>
-    <div class="star-badge"><span class="coin"></span><span class="star-count" data-stars>0</span><span class="kp">KP</span></div>
+    <div class="star-badge game-btn gold"><span class="coin"></span><span class="star-count" data-stars>0</span><span class="kp">KP</span></div>
   </header>
   <nav class="world-row" id="worldRow" aria-label="Världar"></nav>
 
   <div class="map-area">
-    <svg id="pathLand" class="map-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-    <svg id="pathPort" class="map-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <img id="mapImg" class="map-img" alt="">
     <div id="mapNodes"></div>
-    <div class="map-miso" id="mapMiso">
-      <div class="mascot-slot" id="mapMascot" data-mood="stand"></div>
-      <div class="jetpack-slot"></div>
+    <div class="map-pin" id="mapPin" aria-hidden="true">
+      <svg viewBox="-80 -80 160 160">
+        <path class="pin-edge" d="M-33.4 31.6A46 46 0 1 1 33.4 31.6L0 67Z"/>
+        <path class="pin-body" d="M-33.4 31.6A46 46 0 1 1 33.4 31.6L0 67Z"/>
+        <path class="pin-rim" d="M-31.6 29.9A43.5 43.5 0 1 1 31.6 29.9L0 63Z"/>
+      </svg>
+      <span class="pin-face" id="pinFace"></span>
     </div>
   </div>
 
-  <div class="tank-card">
-    <div class="tank-main">
-      <p id="tankText"></p>
-      <div class="tank" id="tankGauge"><div class="gauge"><div id="tankFill"></div></div><span id="tankCount"></span></div>
-    </div>
+  <div class="tank-dock">
+    <div class="fuel" id="tankGauge"><div class="fuel-tube"><div class="fuel-fill"></div></div><div class="fuel-coin"><img class="fuel-icon" src="mascot/jetpack.png" alt=""></div><span class="fuel-count"></span></div>
     <button id="flyBtn" class="big-btn next hidden">Flyg!</button>
+    <div class="miso-says">
+      <div class="tank-card"><p id="tankText" aria-live="polite"></p></div>
+      <div class="mascot-slot" id="mapMascot" data-mood="normal"></div>
+    </div>
   </div>
 
   <div class="scrim hidden" id="levelCard" role="dialog" aria-modal="true" aria-labelledby="levelCardName">
@@ -61,11 +65,24 @@
       <button id="levelPlayBtn" class="big-btn">Spela</button>
     </div>
   </div>
+
+  <!-- Välkommen till världen. Mått från Figma-skissen "Världar popups" -->
+  <div class="scrim hidden" id="welcomePopup" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-card" id="welcomeCard"><img class="master-miso" src="mascot/miso_flyger.png" alt="">
+      <div class="welcome-text">
+        <p class="welcome-label" id="welcomeLabel"></p>
+        <h2 id="welcomeTitle"></h2>
+        <p class="welcome-lead" id="welcomeText"></p>
+        <p class="welcome-goal" id="welcomeGoal"></p>
+      </div>
+      <button id="welcomeBtn" class="big-btn next">Börja spela</button>
+    </div>
+  </div>
 </section>
 
 <!-- FLYGTUREN -->
 <section id="flight" class="screen">
-  <div class="flyer"><div class="mascot-slot" id="flightMascot" data-mood="stand"></div><div class="jetpack-slot"></div></div>
+  <img class="flyer" src="mascot/miso_flyger.png" alt="">
   <h1 id="flightText"></h1>
 </section>
 
@@ -161,13 +178,13 @@
       <div class="bubble" id="bubble">
         <div class="prompt-label" id="promptLabel">Ställ klockan på</div>
         <div id="prompt" class="prompt">…</div>
+        <div class="choice-bar hidden" id="choiceBar"></div>
         <div id="sayText" class="say"></div>
         <button id="revealBtn" class="big-btn alt hidden">Visa svaret</button>
       </div>
     </div>
 
     <div class="piece-bar hidden" id="pieceBar"></div>
-    <div class="choice-bar hidden" id="choiceBar"></div>
 
     <div class="actions">
       <button id="doneBtn" class="check-btn" aria-label="Klar">
@@ -182,7 +199,7 @@
   <!-- Rätt svar: popup med Nästa-knappen -->
   <div class="scrim hidden" id="winPopup" role="dialog" aria-modal="true" aria-labelledby="winTitle">
     <div class="win-card">
-      <div class="mascot-slot" id="winMascot" data-mood="glad"></div>
+      <div class="mascot-slot medallion" id="winMascot" data-mood="glad"></div>
       <h2 id="winTitle">Rätt! Bra jobbat!</h2>
       <p class="win-extra" id="winExtra"></p>
       <div class="win-coins" id="winCoins" aria-hidden="true"></div>
@@ -199,7 +216,10 @@
     <h1 id="endTitle">Omgången klar!</h1>
     <div class="medal" id="medal"></div>
     <p class="end-stars"><span class="coin"></span> <span id="endStars"></span></p>
-    <div class="end-tank hidden" id="endTank"><p id="endTankText"></p><div class="gauge"><div id="endTankFill"></div></div></div>
+    <div class="end-tank hidden" id="endTank">
+      <p id="endTankText"></p>
+      <div class="fuel" id="endTankGauge"><div class="fuel-tube"><div class="fuel-fill"></div></div><div class="fuel-coin"><img class="fuel-icon" src="mascot/jetpack.png" alt=""></div><span class="fuel-count"></span></div>
+    </div>
     <button id="unlockBtn" class="unlock hidden">Nytt i garderoben: <b id="unlockName"></b></button>
     <div class="end-btns">
       <button id="againBtn" class="big-btn">Spela igen</button>
@@ -209,9 +229,9 @@
 </section>
 
 <canvas id="confetti" aria-hidden="true"></canvas>
-<script src="dela.js?v=35"></script>
-<script src="garderob.js?v=35"></script>
-<script src="varldar.js?v=35"></script>
-<script src="app.js?v=35"></script>
+<script src="dela.js?v=64"></script>
+<script src="garderob.js?v=64"></script>
+<script src="varldar.js?v=64"></script>
+<script src="app.js?v=64"></script>
 </body>
 </html>

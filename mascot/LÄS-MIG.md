@@ -37,6 +37,11 @@ Byt sista meningen för de andra två:
 
 `mynt.png` är Kattpengarna (KP). Beskuren och förminskad från `original/mynt.png`.
 
+## Jetpacken
+
+`jetpack.png` visas i tankens mätare. `miso_flyger.png` visas när Miso flyger till nästa värld.
+Båda är beskurna och förminskade från bilderna med samma namn i `original/`.
+
 ## Utstyrslar (Misos garderob)
 
 Utstyrslarna hör till varsin värld, låses upp med silver eller guld på banor där och köps för Kattpengar (KP).
