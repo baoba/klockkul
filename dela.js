@@ -1,17 +1,20 @@
 'use strict';
 
 /* =====================================================================
-   SPELLÄGET "DELA KLOCKAN"
+   SPELLÄGET "GRUNDLÄGGANDE" (heter "dela" i koden och i sparad data)
    Lär ut hel, halv, kvart och tre kvart som delar av ett varv – utan siffror.
    Nivå 1 och 3: dra minutvisaren och fyll klockan.
    Nivå 2: pussla ihop bitar till rätt mängd.
+   Nivå 4: ställ bara minutvisaren på alla tolv uttryck (kvart över, fem minuter i halv …).
    ===================================================================== */
 
 const DELA_LEVELS = [
   { id: 1, name: 'Hel, halv och kvart', ex: 'tre kvart',             color: '#06C493' },
   { id: 2, name: 'Pussla bitar',        ex: 'en timme av kvartar',   color: '#8338EC' },
   { id: 3, name: 'Var som helst',       ex: 'en kvart från pricken', color: '#EF476F' },
+  { id: 4, name: 'Minutvisaren',        ex: 'tio minuter över',      color: '#118AB2' },
 ];
+const MINUTE_LEVEL = 4;
 
 const AMOUNT = { 60: 'en hel timme', 30: 'en halvtimme', 15: 'en kvart', 45: 'tre kvart' };
 const PIECE_NAME = { 30: ['halvtimme', 'halvtimmar'], 15: ['kvart', 'kvartar'] };
@@ -42,7 +45,16 @@ function delaMakeTask(level) {
   return fillTask(Math.random() < 0.15 ? 60 : pick([15, 30, 45]), start);
 }
 
+// Minutvisaren: tio av de tolv uttrycken i slumpad ordning, aldrig samma två gånger i en omgång
+function minuteQueue() {
+  const all = Array.from({ length: 12 }, (_, i) => i * 5);
+  for (let i = all.length - 1; i > 0; i--) { const j = rand(i + 1); [all[i], all[j]] = [all[j], all[i]]; }
+  return all.slice(0, ROUND_LENGTH).map(m => ({ kind: 'hand', target: m, key: `h${m}` }));
+}
+const minutePhrase = m => m === 0 ? 'hel' : timeParts(m)[0];
+
 function delaQueue(level) {
+  if (level === MINUTE_LEVEL) return minuteQueue();
   const q = [];
   while (q.length < ROUND_LENGTH) {
     const t = delaMakeTask(level);
@@ -70,6 +82,7 @@ function setDelaView(on) {
   const puzzle = on && G.task && G.task.kind === 'puzzle';
   wrap.classList.toggle('dela', on);
   wrap.classList.toggle('puzzle', puzzle);
+  wrap.classList.toggle('only-minute', on && G.task.kind === 'hand');
   $('#pieceBar').classList.toggle('hidden', !puzzle);
   $('#game').classList.toggle('puzzle-mode', puzzle);
   if (!on) { delaLayer.innerHTML = ''; delaGuides.innerHTML = ''; }
@@ -78,7 +91,8 @@ function setDelaView(on) {
 function delaRender() {
   const T = G.task;
   delaLayer.innerHTML = '';
-  if (T.kind === 'fill') {
+  if (T.kind === 'hand') minuteHand.setAttribute('transform', `rotate(${G.hand * 6})`);
+  else if (T.kind === 'fill') {
     if (G.fill > 0) el('path', { d: sectorPath(T.start, G.fill), class: 'slice fill' }, delaLayer);
     minuteHand.setAttribute('transform', `rotate(${(T.start + G.fill) * 6})`);
     const a = T.start * 6 * Math.PI / 180;
@@ -148,15 +162,22 @@ function delaNext(task) {
   setDelaView(true);
   const p = $('#prompt');
   p.classList.remove('digital');
-  if (task.kind === 'fill') {
-    $('#promptLabel').textContent = G.index === 0 ? 'Hej, jag är Miso! Kan du fylla' : task.start ? 'Kan du börja vid pricken och fylla' : ask(['Kan du fylla', 'Mjau! Fyll', 'Hjälp mig fylla']);
-    p.innerHTML = `<span class="c-min">${cap(AMOUNT[task.target])}</span>`;
+  if (task.kind === 'hand') {
+    // Visaren står kvar från förra uppgiften, men aldrig redan på rätt svar
+    if (G.index === 0) G.hand = 0;
+    if (G.hand === task.target) G.hand = mod(G.hand + 30, 60);
+    $('#promptLabel').textContent = 'Ställ minutvisaren på';
+    p.innerHTML = minuteWordsHTML(minutePhrase(task.target));
+    say(G.index === 0 ? 'Dra i den långa visaren och tryck sedan på den gröna knappen.' : '', '');
+  } else if (task.kind === 'fill') {
+    $('#promptLabel').textContent = task.start ? 'Börja vid pricken och fyll' : 'Fyll';
+    p.innerHTML = `<span class="c-min">${AMOUNT[task.target]}</span>`;
     say(G.index === 0
       ? 'Klockan är som en tårta. Dra den långa visaren runt och fyll!'
       : '', '');
   } else {
-    $('#promptLabel').textContent = ask(['Kan du bygga', 'Mjau! Bygg', 'Hjälp mig bygga']);
-    p.innerHTML = `<span class="c-min">${task.text}</span><span class="prompt-sub">${task.sub}</span>`;
+    $('#promptLabel').textContent = 'Bygg';
+    p.innerHTML = `<span class="c-min">${task.text.toLowerCase()}</span><span class="prompt-sub">${task.sub}</span>`;
     renderPieceBar();
     say(G.index === 0
       ? 'Tryck på bitarna så lägger jag dem på klockan.'
@@ -165,11 +186,12 @@ function delaNext(task) {
   delaRender();
 }
 
-const delaCanDrag = () => G.task && G.task.kind === 'fill';
+const delaCanDrag = () => G.task && G.task.kind !== 'puzzle';
 
 function delaMove(angle) {
   const T = G.task;
   const newMin = mod(Math.round(angle / 30) * 5, 60);
+  if (T.kind === 'hand') { G.hand = newMin; delaRender(); return; }
   let delta = newMin - mod(T.start + G.fill, 60);
   if (delta > 30) delta -= 60;
   if (delta < -30) delta += 60;
@@ -179,6 +201,7 @@ function delaMove(angle) {
 
 function delaIsCorrect() {
   const T = G.task;
+  if (T.kind === 'hand') return G.hand === T.target;
   if (T.kind === 'fill') return G.fill === T.target;
   return sum(G.placed) === T.target && (!T.both || (G.placed.includes(30) && G.placed.includes(15)));
 }
@@ -186,12 +209,30 @@ function delaIsCorrect() {
 // Efter rätt svar dyker siffrorna upp – bron till minuterna i de andra lägena
 function delaExtra() {
   const T = G.task;
+  if (T.kind === 'hand') return `Till exempel ${T.target ? '' : 'klockan '}<b>${wordsHTML(rand(12) * 60 + T.target, false)}</b>`;
   if (T.kind === 'fill') return `${cap(AMOUNT[T.target])} = <b class="c-min">${T.target} minuter</b>`;
   return `${describePieces(G.placed)} = ${AMOUNT[T.target]} = <b class="c-min">${T.target} minuter</b>`;
 }
 
+// Tips för minutvisaren: först vilken sida, sedan hur många streck
+function minuteHint(m, exact) {
+  const b = s => `<b class="c-min">${s}</b>`, n = ['', 'ett', 'två', 'tre', 'fyra'];
+  if (m === 0) return `${b('Hel')} är rakt ${b('upp')}.`;
+  if (m === 30) return `${b('Halv')} är rakt ${b('ner')}.`;
+  if (m === 25) return exact ? `Den ska stå ${b('ett streck före')} botten.` : `Botten är halv. ${b('I halv')} är alldeles ${b('före')} botten.`;
+  if (m === 35) return exact ? `Den ska stå ${b('ett streck efter')} botten.` : `Botten är halv. ${b('Över halv')} är alldeles ${b('efter')} botten.`;
+  if (m < 30) return exact ? `Den ska stå ${b(n[m / 5] + ' streck efter')} toppen.` : `${b('Över')} är på ${b('högra')} sidan av klockan.`;
+  return exact ? `Den ska stå ${b(n[(60 - m) / 5] + ' streck före')} toppen.` : `${b('I')} är på ${b('vänstra')} sidan av klockan.`;
+}
+
 function delaWrongMsg() {
   const T = G.task, a = G.attempts;
+  if (T.kind === 'hand') {
+    if (a === 1) return 'Åh nej, inte riktigt rätt. Försök igen! Jag vet att du kan.';
+    delaGuides.innerHTML = '';
+    el('line', { x1: 0, y1: -168, x2: 0, y2: 168 }, delaGuides);   // delar klockan i högra och vänstra sidan
+    return (a === 2 ? 'Nästan! ' : 'Psst! ') + minuteHint(T.target, a >= 3);
+  }
   if (T.kind === 'fill') {
     if (a === 1) return 'Åh nej, inte riktigt rätt. Försök igen! Jag vet att du kan.';
     delaShowGuides();
@@ -222,6 +263,17 @@ function delaReveal(done) {
       G.placed.push(p); delaRender();
       if (i === sol.length - 1) done();
     }, 450 * (i + 1)));
+    return;
+  }
+  if (T.kind === 'hand') {
+    const start = G.hand, diff = mod(T.target - start + 30, 60) - 30, t0 = performance.now();
+    G.hand = T.target;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / 1200), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      minuteHand.setAttribute('transform', `rotate(${(start + diff * e) * 6})`);
+      if (p < 1) requestAnimationFrame(step); else done();
+    };
+    requestAnimationFrame(step);
     return;
   }
   const from = G.fill, t0 = performance.now(), dur = 1200;

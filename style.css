@@ -6,7 +6,7 @@
 * { box-sizing:border-box; }
 html, body { height:100%; margin:0; }
 body {
-  font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, sans-serif;
+  font-family: -apple-system, "SF Pro", "SF Pro Display", "SF Pro Text", system-ui, sans-serif;   /* SF Pro, iPadens eget typsnitt */
   color:var(--text);
   background:linear-gradient(160deg, var(--bg1), var(--bg2));
   overflow:hidden;
@@ -28,7 +28,6 @@ h1, h2 { margin:0; }
 @keyframes pop-in { from { opacity:0; transform:scale(.97); } }
 
 /* ============ Gemensamt ============ */
-.star { color:var(--gold); text-shadow:0 2px 0 rgba(0,0,0,.12); }
 .star-badge {
   display:flex; align-items:center; gap:8px; padding:10px 20px; border-radius:999px;
   background:var(--card); font-size:30px; font-weight:800; box-shadow:0 6px 18px rgba(0,0,0,.08);
@@ -69,6 +68,7 @@ h1, h2 { margin:0; }
 .has-mascot-images .mascot-svg { display:none !important; }
 .mascot-svg .mood { display:none; }
 .mascot-slot[data-mood="normal"] .m-normal,
+.mascot-slot[data-mood="stand"] .m-normal,
 .mascot-slot[data-mood="glad"] .m-glad,
 .mascot-slot[data-mood="tumme"] .m-glad,
 .mascot-slot[data-mood="cool"] .m-glad,
@@ -97,7 +97,7 @@ h1, h2 { margin:0; }
 }
 .mode.active { border-color:var(--accent); }
 .mode-icon { grid-row:1/3; width:70px; height:70px; border-radius:20px; display:grid; place-items:center; background:var(--accent); color:#fff; font-size:28px; font-weight:900; }
-.digital-font { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:22px; }
+.digital-font { font-variant-numeric:tabular-nums; font-size:22px; }
 .mode-name { font-size:28px; font-weight:900; }
 .mode-desc { font-size:17px; color:var(--muted); font-weight:700; }
 
@@ -151,12 +151,11 @@ h1, h2 { margin:0; }
 @keyframes blink { 50% { opacity:.3; } }
 .cap { fill:var(--accent); }
 
-.panel { width:min(440px, 38vw); display:flex; flex-direction:column; gap:22px; }
 .prompt-card { background:var(--card); border-radius:34px; padding:22px 26px 20px; box-shadow:0 10px 30px rgba(0,0,0,.08); }
 .prompt-label { font-size:20px; font-weight:800; color:var(--muted); }
 .prompt-row { display:flex; align-items:center; gap:14px; margin-top:4px; }
 .prompt { flex:1; font-size:46px; font-weight:900; line-height:1.1; color:var(--accent); }
-.prompt.digital { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:72px; letter-spacing:2px; }
+.prompt.digital { font-variant-numeric:tabular-nums; font-size:72px; letter-spacing:2px; }
 .prompt-extra { font-size:20px; font-weight:700; color:var(--muted); margin-top:8px; min-height:0; }
 .prompt-extra b { color:var(--text); }
 .c-min, .prompt-extra .c-min, .bubble .c-min { color:var(--minute); }
@@ -190,7 +189,6 @@ h1, h2 { margin:0; }
 @media (orientation:portrait) {
   .play { flex-direction:column; gap:3vh; }
   .clock-wrap { width:min(86vw, 52vh); }
-  .panel { width:min(620px, 92vw); gap:16px; }
   .prompt { font-size:44px; }
   .actions { flex-direction:row; }
   .levels { grid-template-columns:repeat(var(--pcols, 2), 1fr); }
@@ -225,13 +223,6 @@ h1, h2 { margin:0; }
 .piece-btn svg { width:70px; height:70px; }
 .undo-btn { margin-left:auto; }
 @media (orientation:portrait) { .modes .mode-desc { font-size:15px; } }
-
-/* Stående läge: pusselbitarna tar plats, så klockan och Miso krymper lite */
-@media (orientation:portrait) {
-  #game.puzzle-mode .clock-wrap { width:min(80vw, 38vh); }
-  #game.puzzle-mode #gameMascot { width:100px; height:128px; margin:-10px 0; }
-  #game.puzzle-mode .piece-btn svg { width:58px; height:58px; }
-}
 
 /* =====================================================================
    PLATT STIL – inga skuggor, ljuseffekter, korn eller 3D-knappar.
@@ -274,9 +265,6 @@ body * { text-shadow:none !important; }
 }
 .c-link { color:var(--ink); }
 
-.panel { flex-direction:column; align-items:stretch; }
-.stack { display:flex; flex-direction:column; gap:24px; min-width:0; }
-
 .bubble {
   background:#fff; border:2px solid var(--bubble-line); border-radius:64px;
   padding:48px 40px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:16px;
@@ -287,8 +275,6 @@ body * { text-shadow:none !important; }
 .bubble .prompt-row { margin:0; justify-content:center; }
 .bubble .prompt { font-size:48px; line-height:1.15; color:var(--ink); }
 .bubble .prompt.digital { font-size:72px; }
-.bubble .prompt-extra { margin:0; }
-.bubble .prompt-extra:empty { display:none; }
 .prompt-sub { font-size:22px; }
 .say { font-size:21px; font-weight:800; line-height:1.3; margin:0; color:var(--ink); }
 .say:empty { display:none; }
@@ -304,41 +290,6 @@ body * { text-shadow:none !important; }
 .big-btn.alt { border-color:var(--bubble-line); background:#fff; color:var(--ink); box-shadow:0 4px 0 var(--bubble-line) !important; font-size:30px; height:76px; }
 .big-btn::after { display:none; }
 .big-btn:active { transform:translateY(4px) !important; box-shadow:0 0 0 transparent !important; }
-.actions { flex-direction:column; gap:16px; }
-.panel .piece-bar { justify-content:center; }
-
-/* Liggande: bubbla och knapp överst, Miso under */
-#gameMascot { order:2; align-self:center; width:190px; height:232px; margin:-8px 0 -20px; }
-.stack { order:1; }
-.panel { gap:0; }
-
-/* Stående: Miso stor till vänster, bubbla och knapp till höger – som i skissen */
-@media (orientation:portrait) {
-  .panel { flex-direction:row; align-items:flex-end; gap:12px; width:min(720px, 94vw); }
-  #gameMascot { order:0; align-self:flex-end; width:230px; height:280px; margin:0 -16px -24px -40px; }
-  .stack { flex:1; }
-  .actions { flex-direction:column; }
-  .bubble { padding:40px 32px; }
-  #game.puzzle-mode #gameMascot { width:170px; height:207px; margin:0 -10px -20px -30px; }
-}
-/* Knappen är smalare än bubblan och centrerad under den, som i skissen */
-.stack .actions { align-items:center; }
-.stack .big-btn { width:min(464px, 100%); }
-/* Stående: Klar och Visa svaret sida vid sida så att inget hamnar utanför skärmen */
-@media (orientation:portrait) {
-  .stack .actions { flex-direction:row; justify-content:center; }
-  .stack .big-btn { flex:1 1 0; width:auto; max-width:464px; }
-}
-/* Liggande: bubblan överst, sedan Miso bredvid knapparna (ryms på höjden även med långa tips) */
-@media (orientation:landscape) {
-  .panel { display:grid; grid-template-columns:auto 1fr; grid-template-areas:"bubble bubble" "pieces pieces" "miso actions"; column-gap:8px; row-gap:20px; align-items:center; }
-  .stack { display:contents; }
-  .stack .bubble { grid-area:bubble; padding:36px 32px; }
-  .stack .piece-bar { grid-area:pieces; }
-  .stack .actions { grid-area:actions; }
-  #gameMascot { grid-area:miso; width:150px; height:183px; margin:-10px -10px -30px -16px; }
-}
-
 /* ============ Kort och ljusa ytor i pratbubblans färger ============ */
 :root {
   --card:#FFFFFF;                 /* vit som bubblan */
@@ -351,3 +302,306 @@ body * { text-shadow:none !important; }
 /* 13–24-siffrorna ligger ovanpå visarna, med en ljus kant så att de syns mot visaren */
 .h24-num { paint-order:stroke; stroke:#FFFAF1; stroke-width:6px; stroke-linejoin:round; pointer-events:none; }
 .hour24-ring { pointer-events:none; }
+
+/* ============ Misos garderob ============ */
+.wardrobe-btn {
+  position:relative; display:flex; align-items:center; gap:10px; padding:10px 22px; border-radius:999px;
+  background:var(--card); border:2px solid var(--line); font-size:24px; font-weight:800; white-space:nowrap;
+}
+.wardrobe-btn.news::after {   /* prick när något nytt går att köpa */
+  content:""; position:absolute; top:-4px; right:6px; width:20px; height:20px; border-radius:50%; background:#EF476F; border:3px solid #fff;
+}
+.wardrobe-title { flex:1; font-size:40px; font-weight:900; color:var(--accent); }
+.wardrobe-body { flex:1; min-height:0; display:flex; gap:32px; padding-top:20px; }
+.wardrobe-miso { flex:0 0 38%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; }
+#wardrobeMascot { width:min(300px, 100%); height:min(365px, 46vh); }
+.wardrobe-talk { width:100%; display:flex; flex-direction:column; align-items:center; gap:16px; }
+.wardrobe-talk .bubble { flex:none; width:100%; padding:24px 28px; border-radius:40px; }
+.wardrobe-talk .big-btn { width:min(340px, 100%); height:76px; font-size:32px; }
+.wardrobe-list { flex:1; min-width:0; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.wardrobe-list h2 { font-size:26px; font-weight:900; margin:0 0 12px; }
+.outfits { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin-bottom:24px; }
+.outfit {
+  display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 10px; min-width:0;
+  background:var(--card); border:4px solid var(--line); border-radius:28px;
+}
+.outfit:active, .wardrobe-btn:active, .unlock:active { transform:scale(.96); }
+.outfit img { width:100%; height:150px; object-fit:contain; }
+.outfit-name { font-size:19px; font-weight:900; line-height:1.15; }
+.outfit-status { margin-top:auto; font-size:17px; font-weight:800; }
+.outfit.worn { border-color:var(--btn); }
+.outfit.wanted { border-color:var(--accent); }
+.outfit.locked img { filter:brightness(0); opacity:.18; }   /* bara en siluett tills den är upplåst */
+.unlock { padding:12px 24px; border-radius:999px; background:var(--bg); border:2px solid var(--line); font-size:20px; font-weight:700; }
+@media (orientation:portrait) {
+  .wardrobe-body { flex-direction:column; }
+  .wardrobe-miso { flex:none; flex-direction:row; }
+  #wardrobeMascot { width:240px; height:292px; }
+  .wardrobe-talk { flex:1; width:auto; }
+}
+/* Stående: KP-räknaren ska få plats i överkanten, både på startsidan och i spelet */
+.pill-btn { white-space:nowrap; }
+.star-badge { flex:none; }
+@media (orientation:portrait) {
+  .start-head { gap:14px; }
+  .start-head h1 { font-size:50px; }
+  .start-head .sub { font-size:18px; }
+  .wardrobe-btn { font-size:20px; padding:10px 16px; gap:8px; }
+  #game .topbar { gap:10px; }
+  #game .progress { gap:6px; min-width:0; }
+  #game .dot { width:26px; height:26px; font-size:15px; }
+  #game .pill-btn { font-size:16px; padding:10px 14px; }
+}
+/* Liggande: slutkortet ryms även på små iPads när "Nytt i garderoben" visas */
+@media (orientation:landscape) {
+  .end-card { padding:22px 56px; gap:6px; }
+  .medal { font-size:84px; }
+  .end-btns { gap:14px; margin-top:8px; }
+  .end-btns .big-btn { height:76px; font-size:32px; }
+}
+
+/* ============ Kattpengar (KP) ============ */
+.coin {   /* följer textens storlek */
+  display:inline-block; width:1.15em; height:1.15em; vertical-align:-.22em; flex:none;
+  background:url("mascot/mynt.png") center/contain no-repeat;
+}
+.kp { font-size:.72em; }
+.dot.s3, .dot.s2, .dot.s1 { color:#7A4A00; font-weight:900; }   /* siffran = så många KP uppgiften gav */
+
+/* ============ Grundläggande nivå 4: bara minutvisaren ============ */
+.dela.only-minute .minute-ring { display:inline; }
+.dela.only-minute .dela-marker { display:none; }
+/* Stående: ikonen ovanför texten så att "Grundläggande" får plats i kortet */
+@media (orientation:portrait) and (min-width:701px) {
+  .mode { grid-template-columns:1fr; grid-template-rows:auto auto 1fr; row-gap:6px; justify-items:center; text-align:center; padding:16px 12px; }
+  .mode-icon { grid-row:auto; }
+  .mode-desc { align-self:start; }
+}
+
+/* ============ Popup vid rätt svar ============ */
+.scrim {
+  position:absolute; inset:0; z-index:5; display:grid; place-items:center; padding:24px;
+  background:rgba(0,49,86,.6);   /* mörkblå (--ink), genomskinlig */
+  animation:scrim-in .2s ease-out;
+}
+@keyframes scrim-in { from { opacity:0; } }
+.win-card {   /* mått från Figma-skissen "Popup" */
+  position:relative; width:min(520px, 100%); margin-top:125px; padding:98px 32px 42px;
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  background:var(--card); border:2px solid var(--line); border-radius:64px; animation:pop-in .3s ease-out;
+}
+/* Miso i en rund ram som sticker upp ovanför kortet */
+#winMascot {
+  position:absolute; top:-125px; left:50%; width:192px; height:192px; margin-left:-96px; overflow:hidden;
+  border:10px solid var(--next); border-radius:50%; background:var(--bg);
+}
+#winMascot img { width:116%; height:auto; max-width:none; margin:2% 0 0 -8%; }
+.win-card h2 { font-size:48px; font-weight:900; line-height:1.2; color:#00A377; }
+.win-extra { text-wrap:balance; margin:10px 0 0; font-size:28px; font-weight:600; line-height:1.2; }
+.win-extra b { font-weight:inherit; }
+.win-extra .c-min { color:var(--minute); }
+.win-coins { display:flex; gap:10px; margin:46px 0 32px; }
+.win-coins .coin { width:108px; height:108px; }
+.win-kp { margin:0; font-size:32px; font-weight:900; line-height:1.2; }
+.win-card .big-btn { width:100%; height:98px; margin-top:44px; font-size:32px; border-width:6px; box-shadow:0 8px 0 var(--next-dark) !important; }
+/* Låga skärmar (liggande iPad): samma popup, lite tätare */
+@media (max-height:850px) {
+  .win-card { margin-top:84px; padding:74px 32px 34px; }
+  #winMascot { top:-84px; width:150px; height:150px; margin-left:-75px; border-width:8px; }
+  .win-card h2 { font-size:42px; }
+  .win-extra { margin-top:6px; font-size:25px; }
+  .win-coins { margin:26px 0 18px; }
+  .win-card .big-btn { height:84px; margin-top:24px; }
+}
+:root { --next:#0088FF; --next-dark:#0065C7; }   /* blå Nästa-knapp från skissen */
+
+/* ============ Spelvyn (efter Figma-skisserna "Vertical" och "Horizontal") ============ */
+.play { position:relative; display:grid; gap:0; align-items:stretch; justify-content:stretch; }
+.clock-wrap { grid-area:clock; place-self:center; }
+.talk { grid-area:talk; min-width:0; min-height:0; }
+.piece-bar { grid-area:pieces; align-self:center; justify-content:center; flex-wrap:nowrap; }
+.undo-btn { margin-left:0; }
+.actions { grid-area:actions; display:block; align-self:end; }
+
+.miso-stage { min-height:0; position:relative; z-index:1; }
+.miso-fig { position:relative; height:100%; max-width:100%; aspect-ratio:3/4; }
+.miso-fig::before {   /* mark under Miso */
+  content:""; position:absolute; left:8%; top:70%; width:78.5%; height:22.3%; border-radius:50%; background:rgba(67,131,233,.1);
+}
+#gameMascot { position:absolute; inset:0; width:100%; height:100%; margin:0; }
+#gameMascot img { object-position:50% 100%; }
+#gameMascot:not([data-mood="stand"]) img, #gameMascot img[src*="_"] { height:80%; margin-top:20%; margin-top:calc(100% * 4 / 15); }  /* de sittande bilderna fyller hela höjden, så de görs lite mindre */
+.miso-quote {
+  position:absolute; left:39%; top:11%; padding:4px 16px; border-radius:999px; white-space:nowrap;
+  background:#93B5CE; color:var(--bg); font-size:22px; font-weight:700; line-height:1.25;
+}
+.miso-quote::after { content:""; position:absolute; left:21px; top:calc(100% - 1px); border:solid transparent; border-width:0 14px 14px 0; border-top:14px solid #93B5CE; border-bottom:0; }
+#gameMascot:not([data-mood="stand"]) + .miso-quote { display:none; }   /* tyst när han håller för ögonen */
+
+#game .bubble { flex:none; border:0; padding:44px 40px; gap:12px; }
+#game .bubble .prompt { flex:none; }
+#game .bubble .big-btn { width:auto; height:60px; padding:0 32px; font-size:24px; }
+
+.check-btn {
+  width:100px; height:100px; padding:0; display:block; border-radius:50%;
+  background:var(--btn); border:6px solid var(--btn-dark); box-shadow:0 8px 0 var(--btn-dark); margin-bottom:8px;
+}
+.check-btn.next { background:var(--next); border-color:var(--next-dark); box-shadow:0 8px 0 var(--next-dark); }
+.check-btn svg { display:block; width:100px; height:100px; margin:-6px; }
+.check-btn path { fill:none; stroke:#fff; stroke-width:10.4; stroke-linecap:round; stroke-linejoin:round; }
+.check-btn:active { transform:translateY(6px); box-shadow:0 2px 0 var(--btn-dark); }
+.check-btn.next:active { box-shadow:0 2px 0 var(--next-dark); }
+
+/* Liggande: Miso stor till vänster med bubblan under, klockan till höger */
+@media (orientation:landscape) {
+  .play { grid-template-columns:46fr 54fr auto; grid-template-rows:1fr auto; grid-template-areas:"talk clock clock" "talk pieces actions"; column-gap:16px; }
+  .clock-wrap { width:min(100vh - 224px, 52vw); }
+  #game.puzzle-mode .clock-wrap { width:min(100vh - 250px, 52vw); }
+  .talk { display:flex; flex-direction:column; gap:12px; }
+  .miso-stage { flex:1; display:flex; justify-content:center; }
+}
+/* Stående: klockan överst, Miso står på kanten av bubblan */
+@media (orientation:portrait) {
+  .play { grid-template-columns:auto 1fr; grid-template-rows:1fr auto auto; grid-template-areas:"clock clock" "stage pieces" "bubble bubble"; }
+  .clock-wrap, #game.puzzle-mode .clock-wrap { width:min(70vw, 49vh); }
+  .talk { display:contents; }
+  .miso-stage { grid-area:stage; height:23.5vh; margin:0 0 -5.6vh 1vw; }
+  .miso-quote { left:104%; top:28%; }
+  #game .bubble { grid-area:bubble; justify-self:center; width:min(635px, 100% - 204px); margin-bottom:28px; }
+  .actions { position:absolute; right:0; bottom:0; }
+}
+#game .bubble .prompt, #game .say { text-wrap:balance; }
+@media (orientation:landscape) {
+  #game .bubble { padding:40px 20px; }
+  #game .bubble .prompt:not(.digital) { font-size:clamp(32px, 3.2vw, 48px); }
+}
+/* Skuggan under den sittande Miso */
+.miso-fig:has(#gameMascot:not([data-mood="stand"]))::before, .miso-fig:has(#gameMascot img[src*="_"])::before { left:11%; top:82%; width:78%; height:18%; }
+@media (orientation:portrait) {
+  /* Vid långa tips får Miso gå upp i hörnet bredvid den runda klockan, så att allt ryms */
+  .play { grid-template-rows:minmax(0,1fr) auto auto; }
+  .clock-wrap { align-self:safe center; }
+  #game .bubble { padding:32px 40px; }
+  #game.puzzle-mode .clock-wrap { width:min(70vw, 42vh); }
+  .piece-bar { align-self:end; margin-bottom:16px; }
+}
+
+/* ============ Kartan ============ */
+#map { gap:12px; }
+.map-head { display:flex; align-items:center; gap:14px; }
+.map-title { flex:1; min-width:0; }
+.map-title p { margin:0; font-size:20px; font-weight:800; }
+.map-title h1 { font-size:44px; font-weight:900; line-height:1.05; color:var(--w-dark); }
+
+.world-row { display:flex; gap:10px; }
+.world-chip {
+  width:52px; height:52px; padding:0; border-radius:50%; display:grid; place-items:center; flex:none;
+  background:var(--chip); color:#fff; font-size:24px; font-weight:900; border:4px solid transparent;
+}
+.world-chip.active { border-color:var(--ink); }
+.world-chip.locked { opacity:.45; }
+.ico { width:1em; height:1em; display:block; }
+
+.map-area { position:relative; flex:1; min-height:0; }
+.map-path { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.map-path path { fill:none; stroke:var(--w-path); stroke-width:32; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+.node, .pad, .map-miso { position:absolute; left:var(--lx); top:var(--ly); }
+.node { width:140px; height:92px; margin:-46px 0 0 -70px; padding:0; display:block; }
+.node-disc {
+  width:92px; height:92px; margin:0 auto; border-radius:50%; display:grid; place-items:center;
+  background:var(--w-node); border:6px solid var(--w-dark); color:#fff; font-size:40px; font-weight:900;
+}
+.node.exam .node-disc { border-radius:28px; }
+.node.here .node-disc { outline:6px solid #fff; animation:here 1.6s ease-in-out infinite; }
+@keyframes here { 50% { outline-width:12px; } }
+.node.locked .node-disc { background:#fff; border-color:var(--line); color:var(--w-node); }
+.node:active .node-disc { transform:scale(.94); }
+.node-name { position:absolute; left:0; right:0; top:100%; margin-top:6px; font-size:17px; font-weight:800; line-height:1.1; text-align:center; }
+.node-medal { position:absolute; right:14px; top:-10px; font-size:38px; line-height:1; }
+.pad { width:104px; height:104px; margin:-52px 0 0 -52px; border-radius:50%; background:#fff; border:6px dashed var(--w-node); display:grid; place-items:center; }
+.pad .jetpack { width:58px; height:72px; opacity:.35; }
+.pad .flames { display:none; }
+.pad.ready { border-style:solid; }
+.pad.ready .jetpack { opacity:1; }
+.map-miso { width:126px; height:168px; margin:-203px 0 0 -63px; pointer-events:none; }
+#mapMascot { width:100%; height:100%; }
+#mapMascot img, #flightMascot img { object-position:50% 100%; }
+.jetpack-slot { position:absolute; left:21%; top:17%; width:32%; transform:rotate(-8deg); }
+.jetpack-slot .jetpack { display:block; width:100%; height:auto; }
+.map-miso .jetpack-slot { display:none; }
+.map-miso.jetpack-on .jetpack-slot { display:block; }
+.map-miso .flames { display:none; }
+
+.tank-card {
+  display:flex; align-items:center; gap:24px; min-height:104px; padding:16px 32px; border-radius:40px;
+  background:var(--card); border:2px solid var(--line);
+}
+.tank-main { flex:1; min-width:0; }
+.tank-main p { margin:0; font-size:23px; font-weight:800; line-height:1.25; }
+.tank { display:flex; align-items:center; gap:16px; margin-top:8px; font-size:20px; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.gauge { flex:1; height:24px; border-radius:99px; background:var(--bg); overflow:hidden; }
+.gauge > div { height:100%; border-radius:99px; background:var(--w-node); transition:width .8s ease-out; }
+.tank-card .big-btn { width:auto; flex:none; height:72px; padding:0 40px; font-size:30px; }
+
+.win-card.level-card { margin-top:0; padding:44px 40px 40px; gap:8px; }
+.level-card p { margin:0; font-size:24px; font-weight:700; line-height:1.3; }
+.level-card h2 { color:var(--w-dark); }
+.level-card .round-btn { position:absolute; right:20px; top:20px; }
+#levelCardMedal { font-size:64px; line-height:1.1; }
+#levelCardMedal:empty { display:none; }
+#levelCardInfo { margin-top:12px; }
+.level-card .big-btn { margin-top:20px; box-shadow:0 8px 0 var(--btn-dark) !important; }
+
+/* Startsidan till kartan på iPad i stående läge */
+@media (orientation:landscape) { #pathPort { display:none; } }
+@media (orientation:portrait) {
+  #pathLand { display:none; }
+  .node, .pad, .map-miso { left:var(--px); top:var(--py); }
+  .map-title h1 { font-size:34px; }
+  .tank-main p { font-size:21px; }
+}
+
+/* ============ Välj rätt svar ============ */
+.choice-bar { grid-area:pieces; align-self:center; display:flex; justify-content:center; gap:12px; }
+.choice-btn {
+  min-height:84px; padding:10px 20px; border-radius:32px; background:var(--card); border:4px solid var(--line);
+  white-space:nowrap; font-size:24px; font-weight:900; line-height:1.15;
+}
+.choice-btn:active { transform:scale(.96); }
+.choice-btn.wrong { opacity:.35; text-decoration:line-through; }
+@media (orientation:portrait) { .choice-bar { align-self:end; margin-bottom:24px; } }
+
+/* ============ Slutsidan efter en bana ============ */
+.end-tank { width:100%; margin-top:2px; }
+.end-tank p { margin:0 0 6px; font-size:22px; font-weight:800; }
+.end-tank .gauge { width:100%; }
+.end-btns.map-first { flex-direction:column-reverse; }
+.end-btns.map-first #toStartBtn { background:var(--btn); border-color:var(--btn-dark); color:#fff; box-shadow:0 4px 0 var(--btn-dark) !important; }
+.end-btns.map-first #againBtn { background:#fff; border-color:var(--bubble-line); color:var(--ink); box-shadow:0 4px 0 var(--bubble-line) !important; }
+
+/* ============ Flygturen ============ */
+#flight { align-items:center; justify-content:flex-start; overflow:hidden; background:var(--from); }
+#flight.active { animation:sky 3.6s ease-in-out forwards; }
+@keyframes sky { 30% { background:var(--from); } 100% { background:var(--to); } }
+#flightText { margin-top:8vh; font-size:48px; font-weight:900; text-align:center; opacity:0; }
+#flight.active #flightText { animation:fly-text .6s ease-out 1.7s forwards; }
+@keyframes fly-text { from { opacity:0; transform:translateY(20px); } to { opacity:1; } }
+.flyer { position:absolute; left:50%; bottom:8vh; width:264px; height:352px; margin-left:-132px; }
+.flyer .mascot-slot { width:100%; height:100%; animation:none; }
+#flight.active .flyer { animation:fly 3.6s ease-in forwards; }
+@keyframes fly { 0% { transform:translateY(0); } 12% { transform:translateY(14px) scale(1.03,.96); } 60% { transform:translateY(-24vh) rotate(-5deg); } 100% { transform:translateY(-130vh) rotate(-5deg); } }
+.flyer .flames { transform-origin:50% 74%; animation:flame .18s linear infinite alternate; }
+@keyframes flame { from { transform:scaleY(.8); } to { transform:scaleY(1.25); } }
+
+/* Sittande Miso (med kläder): jetpacken sticker fram bakom ryggen */
+.map-miso, .flyer { isolation:isolate; }
+.mascot-slot:has(img[src*="_"]) + .jetpack-slot { z-index:-1; left:12%; top:30%; width:76%; transform:none; }
+/* Repliken ovanför svarsknapparna och pusselbitarna */
+@media (orientation:portrait) { #game.puzzle-mode .miso-quote { top:8%; } }
+/* Slutkortet på små liggande iPads, när både tanken och nya kläder visas */
+@media (orientation:landscape) and (max-height:800px) {
+  .end-card .mascot-slot.big { width:104px; height:132px; }
+  .end-card h1 { font-size:44px; }
+  .medal { font-size:68px; }
+  .medal small { font-size:24px; }
+}

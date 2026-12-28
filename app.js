@@ -7,31 +7,35 @@
 // Miso – maskotbilder (genomskinliga PNG). Originalen ligger i mascot/original/.
 // Saknas någon bild visas den inbyggda platshållaren.
 const MASCOT_IMAGES = {
-  normal:    'mascot/neutral.png',        // väntar på svar
-  glad:      'mascot/glad.png',           // rätt på första försöket (3 stjärnor)
-  tumme:     'mascot/tummeupp_glad.png',  // rätt på andra försöket (2 stjärnor)
-  cool:      'mascot/tummeupp_cool.png',  // rätt efter hjälp (1 stjärna)
+  stand:     'mascot/staende.png',        // spelvyn, väntar på svar
+  normal:    'mascot/neutral.png',        // garderoben
+  glad:      'mascot/glad.png',           // rätt på första försöket (3 KP)
+  tumme:     'mascot/tummeupp_glad.png',  // rätt på andra försöket (2 KP)
+  cool:      'mascot/tummeupp_cool.png',  // rätt efter hjälp (1 KP)
   fundersam: 'mascot/fundersam.png',      // fel svar
   hoppar:    'mascot/hoppar.png',         // omgången klar
-  flagga:    'mascot/flagga.png',         // startskärmen och första uppgiften
+  flagga:    'mascot/flagga.png',         // startskärmen
 };
-// Utstyrslar: varje omgång får Miso en slumpad utstyrsel. Startskärmen visar alltid den vanliga.
+// Utstyrslarna i Misos garderob. Det Miso har på sig syns i hela appen.
 // Saknas en bild för ett läge används den närmaste (t.ex. tumme upp i stället för glad).
 // Ny utstyrsel: lägg bilderna i mascot/ som läge_namn.png och lägg till en rad i OUTFITS.
 function outfit(name) {
   return {
+    stand: `mascot/neutral_${name}.png`,     // byt till staende_ när den stående posen finns med kläder
     normal: `mascot/neutral_${name}.png`, flagga: `mascot/neutral_${name}.png`,
     fundersam: `mascot/fundersam_${name}.png`,
     glad: `mascot/tummeupp_${name}.png`, tumme: `mascot/tummeupp_${name}.png`,
     cool: `mascot/tummeupp_${name}.png`, hoppar: `mascot/tummeupp_${name}.png`,
   };
 }
-const OUTFITS = { vanlig: MASCOT_IMAGES, keps: outfit('keps'), rymd: outfit('rymd') };
-let currentOutfit = 'vanlig';
-function pickOutfit() {
-  const names = Object.keys(OUTFITS).filter(n => n !== currentOutfit);  // aldrig samma två gånger i rad
-  currentOutfit = names[Math.floor(Math.random() * names.length)];
-}
+// world  = världen den hör till
+// levels = så många banor i den världen man behöver silver eller guld på för att låsa upp
+// price  = vad den kostar i Kattpengar (KP) (0 = har man från början)
+const OUTFITS = [
+  { id: 'vanlig', name: 'Vanliga Miso',     world: 1, levels: 0, price: 0,   images: MASCOT_IMAGES },
+  { id: 'keps',   name: 'Keps och ryggsäck', world: 1, levels: 2, price: 50,  images: outfit('keps') },
+  { id: 'rymd',   name: 'Rymddräkt',        world: 2, levels: 2, price: 120, images: outfit('rymd') },
+];
 
 const HAPPY_MOODS = ['glad', 'tumme', 'cool', 'hoppar'];
 const MOOD_FOR_STARS = { 3: 'glad', 2: 'tumme', 1: 'cool' };
@@ -48,14 +52,15 @@ const LEVELS = [
 
 
 const MEDALS = [
-  { min: 27, emoji: '🥇', name: 'Guld' },
-  { min: 20, emoji: '🥈', name: 'Silver' },
-  { min: 0,  emoji: '🥉', name: 'Brons' },
+  { min: .88, emoji: '🥇', name: 'Guld' },      // andel av högsta möjliga (27 av 30, 16 av 18)
+  { min: .66, emoji: '🥈', name: 'Silver' },    // 20 av 30, 12 av 18
+  { min: 0,   emoji: '🥉', name: 'Brons' },
 ];
+const medalFor = (score, max) => MEDALS.find(m => score / max >= m.min);
 
-// Så här ber Miso om nästa tid (slumpas)
-const ASK_LINES = ['Kan du ställa klockan på', 'Mjau! Ställ klockan på', 'Hjälp mig ställa klockan på', 'Nu vill jag att klockan visar', 'Kan du få klockan att visa'];
-const ask = lines => lines[rand(lines.length)];
+// Kattpengar (KP) – myntbilden är mascot/mynt.png (.coin i style.css).
+// I sparad data heter de fortfarande "stars", så att det man redan har tjänat finns kvar.
+const COIN = '<span class="coin"></span>';
 
 
 /* =====================================================================
@@ -72,13 +77,17 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
    ===================================================================== */
 const STORE_KEY = 'klockkul-v1';
 const store = (() => {
-  const defaults = { stars: 0, best: {}, showMinutes: true, show24: true, mode: 'ord' };
+  const defaults = { stars: 0, spent: 0, owned: [], wearing: 'vanlig', seen: [], best: {}, world: 1, fuel: {}, unlocked: null, showMinutes: true, show24: true, mode: 'ord' };
   try { return Object.assign(defaults, JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); }
   catch { return defaults; }
 })();
-if (!store.dela3levels) {                 // Dela klockan gick från 4 till 3 nivåer
+if (!store.dela3levels) {                 // Grundläggande (förr Dela klockan) gick från 4 till 3 nivåer
   ['dela-1', 'dela-2', 'dela-3', 'dela-4'].forEach(k => delete store.best[k]);
   store.dela3levels = true;
+}
+if (!store.unlocked) {                    // Kläder som redan var upplåsta innan världarna fanns förblir det
+  const passed = Object.values(store.best).filter(s => s >= 20).length;
+  store.unlocked = [['keps', 1], ['rymd', 4]].filter(([, n]) => passed >= n).map(([id]) => id);
 }
 const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {} };
 
@@ -106,12 +115,14 @@ function timeParts(t) {
   }[m];
 }
 
+// Minutdelen i minutvisarens färg, "över" och "i" i mörkblått
+const minuteWordsHTML = a => a.split(' ').map(w => /^(över|i)$/i.test(w) ? `<span class="c-link">${w}</span>` : `<span class="c-min">${w}</span>`).join(' ');
+
 // Färgkodad text: minutdelen i minutvisarens färg, timmen i timvisarens färg
 function wordsHTML(t, capitalize = true) {
   let [a, b] = timeParts(t);
   if (capitalize) { if (a) a = cap(a); else b = cap(b); }
-  const min = a.split(' ').map(w => /^(över|i)$/i.test(w) ? `<span class="c-link">${w}</span>` : `<span class="c-min">${w}</span>`).join(' ');
-  return (a ? min + ' ' : '') + `<span class="c-hour">${b}</span>`;
+  return (a ? minuteWordsHTML(a) + ' ' : '') + `<span class="c-hour">${b}</span>`;
 }
 
 function digitalHTML(t, pm) {
@@ -180,13 +191,12 @@ function initMascots() {
     img.src = MASCOT_IMAGES[m];
   });
   // Förladda utstyrslarna i bakgrunden så att bytet går direkt
-  Object.values(OUTFITS).forEach(o => Object.values(o).forEach(src => { new Image().src = src; }));
+  OUTFITS.forEach(o => Object.values(o.images).forEach(src => { new Image().src = src; }));
 }
 
 function setMood(slot, mood, animate = true) {
   slot.dataset.mood = mood;
-  const outfitName = slot.closest('#start') ? 'vanlig' : currentOutfit;
-  if (useMascotImages) slot.querySelector('img').src = OUTFITS[outfitName][mood];
+  if (useMascotImages) slot.querySelector('img').src = wornOutfit().images[mood];
   if (!animate) return;
   slot.classList.remove('bounce', 'tilt');
   void slot.offsetWidth; // starta om animationen
@@ -272,7 +282,7 @@ function applyMinuteRing() {
   const wrap = $('#clockWrap'), digitalMode = G.mode === 'digital';
   wrap.classList.toggle('hide-minutes', !store.showMinutes);
   $('#minToggle').classList.toggle('on', store.showMinutes);
-  $('#minToggle').classList.toggle('hidden', G.mode === 'dela');
+  $('#minToggle').classList.toggle('hidden', G.mode === 'dela' && !(G.task && G.task.kind === 'hand'));
   wrap.classList.toggle('show-24', digitalMode && store.show24);
   $('#h24Toggle').classList.toggle('hidden', !digitalMode);
   $('#h24Toggle').classList.toggle('on', store.show24);
@@ -291,7 +301,7 @@ function setupDrag(svg) {
   };
 
   svg.addEventListener('pointerdown', e => {
-    if (G.locked) return;
+    if (G.locked || currentTask().read) return;
     const { angle, r } = pointInfo(e);
     if (r < 18 || r > 205) return;
     if (G.mode === 'dela') {
@@ -369,7 +379,9 @@ function animateHandsTo(target, done) {
 /* =====================================================================
    Spelet
    ===================================================================== */
-const G = { mode: 'ord', level: 1, queue: [], index: 0, target: 0, pm: false, attempts: 0, roundStars: 0, results: [], locked: false };
+const G = { world: null, mode: 'ord', level: 1, queue: [], index: 0, target: 0, pm: false, attempts: 0, roundStars: 0, results: [], locked: false };
+
+const currentTask = () => G.queue[G.index] || {};
 
 function randomTime(level, avoid) {
   const lv = LEVELS[level - 1];
@@ -382,20 +394,25 @@ function randomTime(level, avoid) {
   return { t: lv.minutes[0], pm: false };
 }
 
+// Träna fritt. Banorna på kartan startas med startWorldRound i varldar.js.
 function startRound(level) {
+  G.world = null;
+  G.lowPay = false;
   G.mode = store.mode;
   G.level = level;
-  pickOutfit();
   G.queue = [];
   if (G.mode === 'dela') G.queue = delaQueue(level);
   else for (let i = 0; i < ROUND_LENGTH; i++) G.queue.push(randomTime(level, G.queue.slice(-3).map(q => q.t)));
+  beginRound();
+}
+
+function beginRound() {
   G.index = 0;
-  G.roundStars = 0;
+  G.roundStars = 0;               // KP man har fått
+  G.score = 0;                    // hur bra det gick (3/2/1 per uppgift), avgör medaljen
   G.results = [];
-  G.starsBefore = store.stars;
   handTime = 0;
   showScreen('game');
-  applyMinuteRing();
   setDelaView(false);
   renderHands(handTime);
   $('#roundStars').textContent = 0;
@@ -405,30 +422,49 @@ function startRound(level) {
 function nextQuestion() {
   G.attempts = 0;
   G.locked = false;
-  $('#promptExtra').innerHTML = '';
 
-  if (G.mode === 'dela') delaNext(G.queue[G.index]);
+  let q = currentTask();
+  if (G.world) G.mode = q.mode;                  // på kartan blandas olika sorters uppgifter
+  if (q.read) readNext(q);
+  else if (G.mode === 'dela') delaNext(q);
   else {
-    let q = G.queue[G.index];
-    if (mod(q.t, 720) === handTime) q = G.queue[G.index] = randomTime(G.level, [handTime]);
+    setDelaView(false);
+    if (mod(q.t, 720) === handTime) {            // visarna får inte redan stå rätt
+      if (G.world) handTime = mod(handTime + 195, 720);
+      else q = G.queue[G.index] = randomTime(G.level, [handTime]);
+    }
+    renderHands(handTime);
     G.target = q.t;
     G.pm = q.pm;
-    $('#promptLabel').textContent = G.index === 0 ? 'Hej, jag är Miso! Kan du ställa klockan på' : ask(ASK_LINES);
+    $('#promptLabel').textContent = 'Ställ klockan på';
     const p = $('#prompt');
     if (G.mode === 'digital') { p.innerHTML = digitalHTML(q.t, q.pm); p.classList.add('digital'); }
-    else { p.innerHTML = wordsHTML(q.t); p.classList.remove('digital'); }
-    say(G.index === 0 ? 'Dra i visarna och tryck sedan på Klar.' : '', '');
+    else { p.innerHTML = wordsHTML(q.t, false); p.classList.remove('digital'); }
+    say(G.index === 0 ? 'Dra i visarna och tryck sedan på den gröna knappen.' : '', '');
   }
 
-  setMood($('#gameMascot'), G.index === 0 ? 'flagga' : 'normal', false);
-  $('#doneBtn').classList.remove('hidden');
+  setMood($('#gameMascot'), 'stand', false);
+  misoQuote();
+  $('#doneBtn').classList.toggle('hidden', !!q.read);
+  $('#choiceBar').classList.toggle('hidden', !q.read);
   $('#revealBtn').classList.add('hidden');
   $('#nextBtn').classList.add('hidden');
   clearHints();
+  applyMinuteRing();
   renderProgress();
 }
 
-// Misos repliker (rätt/fel/tips) visas under uppgiften i samma pratbubbla
+// Misos småprat i den lilla bubblan bredvid honom. Byts för varje uppgift.
+const QUOTES = ['Läget, grabben?', 'Mjau!', 'Det här fixar vi!', 'Ingen brådska!'];
+function misoQuote() {
+  const lines = [...QUOTES];
+  if (!OUTFITS.every(isOwned)) lines.push('Hjälp mig låsa upp nya kläder');
+  if (G.world === store.world && !tankFull(G.world)) lines.push('Vi fyller tanken!');
+  const q = $('#misoQuote'), others = lines.filter(l => l !== q.textContent);
+  q.textContent = G.index === 0 ? 'Hej, jag är Miso!' : others[rand(others.length)];
+}
+
+// Uppgiftens tips och felmeddelanden visas i pratbubblan
 function say(text, kind) {
   const b = $('#sayText');
   b.innerHTML = text;
@@ -448,20 +484,19 @@ function check() {
   G.attempts++;
   const mascot = $('#gameMascot');
 
-  if (G.mode === 'dela' ? delaIsCorrect() : handTime === mod(G.target, 720)) {
+  const q = currentTask();
+  if (q.read ? G.answerRight : G.mode === 'dela' ? delaIsCorrect() : handTime === mod(G.target, 720)) {
     G.locked = true;
     const s = G.attempts === 1 ? 3 : G.attempts === 2 ? 2 : 1;
-    award(s);
-    G.results[G.index] = s;
-    say(`Rätt! Bra jobbat! <span class="star">${'★'.repeat(s)}</span>`, 'good');
-    setMood(mascot, MOOD_FOR_STARS[s]);
+    const kp = G.lowPay ? 1 : s;
+    G.score += s;
+    award(kp);
+    G.results[G.index] = kp;
+    say('', '');
+    clearHints();
+    setMood(mascot, MOOD_FOR_STARS[s], false);
+    showWin(kp, s);
     confetti();
-    $('#promptExtra').innerHTML = G.mode === 'dela' ? delaExtra() : G.mode === 'digital'
-      ? `Det betyder <b>${wordsHTML(G.target, false)}</b>`
-      : `Digitalt: <b>${digitalHTML(G.target, false)}</b> eller <b>${digitalHTML(G.target, true)}</b>`;
-    $('#doneBtn').classList.add('hidden');
-    $('#revealBtn').classList.add('hidden');
-    $('#nextBtn').classList.remove('hidden');
     renderProgress();
     return;
   }
@@ -471,9 +506,21 @@ function check() {
   const wrap = $('#clockWrap');
   wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
 
-  say(G.mode === 'dela' ? delaWrongMsg() : clockWrongMsg(), 'bad');
-  if (G.attempts >= 3) $('#revealBtn').classList.remove('hidden');
+  say(q.read ? readWrongMsg(q) : G.mode === 'dela' ? delaWrongMsg() : clockWrongMsg(), 'bad');
+  if (G.attempts >= 3 && !q.read) $('#revealBtn').classList.remove('hidden');
 }
+
+// Popup vid rätt svar: beröm, Kattpengar och tiden på ett annat sätt. Fel svar visas i pratbubblan.
+function showWin(kp, s) {
+  $('#winCoins').innerHTML = COIN.repeat(kp);
+  $('#winKp').textContent = `+${kp} KP`;
+  $('#winExtra').innerHTML = G.mode === 'dela' ? delaExtra() : G.mode === 'digital'
+    ? `${digitalHTML(G.target, G.pm)} = ${wordsHTML(G.target, false)}`
+    : `${wordsHTML(G.target)} = ${digitalHTML(G.target, false)} eller ${digitalHTML(G.target, true)}`;
+  $('#winPopup').classList.remove('hidden');
+  setMood($('#winMascot'), MOOD_FOR_STARS[s]);
+}
+const hideWin = () => $('#winPopup').classList.add('hidden');
 
 function clockWrongMsg() {
   const minuteWrong = handTime % 60 !== G.target % 60;
@@ -501,9 +548,9 @@ function reveal() {
   clearHints();
   G.results[G.index] = 0;
   // Samma tid kommer tillbaka lite senare i omgången
-  const later = Math.min(G.index + 3, ROUND_LENGTH - 1);
-  if (later > G.index) G.queue[later] = G.mode === 'dela' ? G.task : { t: G.target, pm: G.pm };
-  setMood($('#gameMascot'), 'normal');
+  const later = Math.min(G.index + 3, G.queue.length - 1);
+  if (later > G.index) G.queue[later] = currentTask();
+  setMood($('#gameMascot'), 'stand');
   say(G.mode === 'dela' ? 'Titta, så här ska det se ut! Vi tar den här igen lite senare, okej?' : 'Titta, så här ska det se ut! Vi tar den här tiden igen lite senare, okej?', '');
   $('#doneBtn').classList.add('hidden');
   $('#revealBtn').classList.add('hidden');
@@ -516,6 +563,7 @@ function reveal() {
 function award(s) {
   G.roundStars += s;
   store.stars += s;
+  if (G.world) addFuel(G.world, s);
   save();
   $('#roundStars').textContent = G.roundStars;
   const badge = $('#roundStars').parentElement;
@@ -525,28 +573,38 @@ function award(s) {
 function renderProgress() {
   const box = $('#progress');
   box.innerHTML = '';
-  for (let i = 0; i < ROUND_LENGTH; i++) {
+  for (let i = 0; i < G.queue.length; i++) {
     const d = document.createElement('span');
     d.className = 'dot';
-    if (G.results[i] !== undefined) { d.classList.add('s' + G.results[i]); d.textContent = '★'; }
+    if (G.results[i] !== undefined) { d.classList.add('s' + G.results[i]); d.textContent = G.results[i] || ''; }
     else if (i === G.index) d.classList.add('current');
     box.appendChild(d);
   }
 }
 
 function next() {
+  hideWin();
   G.index++;
-  if (G.index >= ROUND_LENGTH) endRound();
+  if (G.index >= G.queue.length) endRound();
   else nextQuestion();
 }
 
 function endRound() {
-  const key = `${G.mode}-${G.level}`;
-  store.best[key] = Math.max(store.best[key] || 0, G.roundStars);
+  const key = G.world ? `w${G.world}-${G.level}` : `${G.mode}-${G.level}`;
+  const lockedBefore = OUTFITS.filter(o => !isUnlocked(o));
+  store.best[key] = Math.max(store.best[key] || 0, G.score);
   save();
-  const medal = MEDALS.find(m => G.roundStars >= m.min);
+  const medal = medalFor(G.score, G.queue.length * 3);
   $('#medal').innerHTML = `${medal.emoji}<small>${medal.name}!</small>`;
-  $('#endStars').textContent = G.roundStars;
+  $('#endTitle').textContent = 'Omgången klar!';
+  $('#endStars').textContent = `${G.roundStars} av ${G.queue.length * 3} Kattpengar`;
+  $('#endTank').classList.add('hidden');
+  if (G.world) endWorldRound();
+  $('#toStartBtn').textContent = G.world ? 'Till kartan' : 'Fler övningar';
+  $('.end-btns').classList.toggle('map-first', !!G.world);   // på kartan är det vanligaste att gå vidare
+  const unlocked = lockedBefore.filter(isUnlocked);
+  $('#unlockBtn').classList.toggle('hidden', !unlocked.length);
+  $('#unlockName').textContent = unlocked.map(o => o.name).join(' och ');
 
   showScreen('end');
   setMood($('#end .mascot-slot'), 'hoppar');
@@ -554,10 +612,10 @@ function endRound() {
 }
 
 /* =====================================================================
-   Startskärmen
+   Träna fritt
    ===================================================================== */
 function renderStart() {
-  $$('[data-stars]').forEach(e => e.textContent = store.stars);
+  $$('[data-stars]').forEach(e => e.textContent = starBalance());
   $$('.mode').forEach(b => b.classList.toggle('active', b.dataset.mode === store.mode));
 
   const lv = $('#levels');
@@ -568,7 +626,7 @@ function renderStart() {
   lv.style.setProperty('--pcols', n === 3 ? 3 : 2);
   levelsFor(store.mode).forEach(l => {
     const best = store.best[`${store.mode}-${l.id}`];
-    const medal = best !== undefined ? MEDALS.find(m => best >= m.min) : null;
+    const medal = best !== undefined ? medalFor(best, ROUND_LENGTH * 3) : null;
     const b = document.createElement('button');
     b.className = 'level';
     b.style.background = l.color;
@@ -576,14 +634,19 @@ function renderStart() {
       <span class="level-num">${l.id}</span>
       <span class="level-name">${l.name}</span>
       <span class="level-ex">”${l.ex}”</span>
-      <span class="level-best">${medal ? `${medal.emoji} ${best} ★` : 'Ny!'}</span>`;
+      <span class="level-best">${medal ? `${medal.emoji} ${best} KP` : 'Ny!'}</span>`;
     b.onclick = () => startRound(l.id);
     lv.appendChild(b);
   });
 
 }
 
+// Lämna spelet: tillbaka till kartan, eller till övningarna om man tränade fritt
+const leaveRound = () => G.world ? openMap(G.world) : showScreen('start');
+
 function showScreen(id) {
+  applyWorldColors(id === 'start' || (!G.world && (id === 'game' || id === 'end')) ? null
+    : id === 'game' || id === 'end' ? G.world : viewWorld);
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   if (id === 'start') { renderStart(); setMood($('#start .mascot-slot'), 'flagga', false); }
 }
@@ -644,16 +707,28 @@ function init() {
   buildClock();
 
   $$('.mode').forEach(b => b.onclick = () => { store.mode = b.dataset.mode; save(); renderStart(); });
-  $('#homeBtn').onclick = () => showScreen('start');
+  $('#homeBtn').onclick = leaveRound;
   $('#doneBtn').onclick = check;
   $('#revealBtn').onclick = reveal;
   $('#nextBtn').onclick = next;
+  $('#winNextBtn').onclick = next;
   $('#h24Toggle').onclick = () => { store.show24 = !store.show24; save(); applyMinuteRing(); };
   $('#minToggle').onclick = () => { store.showMinutes = !store.showMinutes; save(); applyMinuteRing(); };
-  $('#againBtn').onclick = () => startRound(G.level);
-  $('#toStartBtn').onclick = () => showScreen('start');
+  $('#againBtn').onclick = () => G.world ? startWorldRound(G.world, G.level) : startRound(G.level);
+  $('#wardrobeBtn').onclick = openWardrobe;
+  $('#start .mascot-slot').onclick = openWardrobe;
+  $('#unlockBtn').onclick = openWardrobe;
+  $('#wardrobeHomeBtn').onclick = () => openMap();
+  $('#buyBtn').onclick = buyOutfit;
+  $('#toStartBtn').onclick = leaveRound;
+  $('#trainBtn').onclick = () => showScreen('start');
+  $('#trainHomeBtn').onclick = () => openMap();
+  $('#flyBtn').onclick = flyToNext;
+  $('#levelCloseBtn').onclick = closeLevelCard;
+  $('#levelCard').onclick = e => { if (e.target === e.currentTarget) closeLevelCard(); };
+  $$('.jetpack-slot').forEach(s => { s.innerHTML = JETPACK; });
 
-  showScreen('start');
+  openMap(store.world);
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});

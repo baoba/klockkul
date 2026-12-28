@@ -4,13 +4,14 @@ Lägg tre bilder här, med exakt dessa namn:
 
 | Fil | Används när |
 |---|---|
-| `neutral.png` | Väntar på att barnet ska ställa klockan |
+| `staende.png` | Spelvyn, väntar på att barnet ska ställa klockan |
+| `neutral.png` | Garderoben |
 | `glad.png` | Rätt svar (studsar) och på start- och slutskärmen |
 | `fundersam.png` | Fel svar (lutar på huvudet, uppmuntrande – inte ledsen) |
 | `tummeupp_glad.png` | Rätt på andra försöket |
 | `tummeupp_cool.png` | Rätt efter hjälp |
 | `hoppar.png` | Omgången klar |
-| `flagga.png` | Startskärmen och första uppgiften i en omgång |
+| `flagga.png` | Träna fritt |
 
 Bilderna i den här mappen är förminskade och beskurna. Fullstora original ligger i `original/`
 (de första, platta bilderna i `original/v1-platt/`).
@@ -32,10 +33,14 @@ Byt sista meningen för de andra två:
 - glad: *"Expression: overjoyed, jumping with arms up, huge smile."*
 - fundersam: *"Expression: curious and thoughtful, head tilted, one hand on chin, encouraging — not sad."*
 
-## Utstyrslar (slumpas varje omgång)
+## Myntet
 
-Varje omgång får Miso en slumpad utstyrsel (aldrig samma två omgångar i rad).
-Startskärmen visar alltid den vanliga Miso.
+`mynt.png` är Kattpengarna (KP). Beskuren och förminskad från `original/mynt.png`.
+
+## Utstyrslar (Misos garderob)
+
+Utstyrslarna hör till varsin värld, låses upp med silver eller guld på banor där och köps för Kattpengar (KP).
+Miso har på sig den valda utstyrseln i hela appen. Namn, pris och krav står i `OUTFITS` i `app.js`.
 
 | Utstyrsel | Filer |
 |---|---|

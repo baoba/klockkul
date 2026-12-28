@@ -12,27 +12,83 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-512.png">
 <title>Klockkul</title>
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=35">
 </head>
 <body>
 
-<!-- START -->
-<section id="start" class="screen active">
+<!-- KARTAN (startsidan) -->
+<section id="map" class="screen active">
+  <header class="map-head">
+    <div class="map-title">
+      <p id="worldLabel">Värld 1</p>
+      <h1 id="worldName"></h1>
+    </div>
+    <button class="wardrobe-btn" id="trainBtn">Träna fritt</button>
+    <button class="wardrobe-btn" id="wardrobeBtn">
+      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M9 7a3 3 0 1 1 3 3v2.2M12 12.2 2.8 18.4c-.9.6-.5 1.6.5 1.6h17.4c1 0 1.4-1 .5-1.6Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Garderob
+    </button>
+    <div class="star-badge"><span class="coin"></span><span class="star-count" data-stars>0</span><span class="kp">KP</span></div>
+  </header>
+  <nav class="world-row" id="worldRow" aria-label="Världar"></nav>
+
+  <div class="map-area">
+    <svg id="pathLand" class="map-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <svg id="pathPort" class="map-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div id="mapNodes"></div>
+    <div class="map-miso" id="mapMiso">
+      <div class="mascot-slot" id="mapMascot" data-mood="stand"></div>
+      <div class="jetpack-slot"></div>
+    </div>
+  </div>
+
+  <div class="tank-card">
+    <div class="tank-main">
+      <p id="tankText"></p>
+      <div class="tank" id="tankGauge"><div class="gauge"><div id="tankFill"></div></div><span id="tankCount"></span></div>
+    </div>
+    <button id="flyBtn" class="big-btn next hidden">Flyg!</button>
+  </div>
+
+  <div class="scrim hidden" id="levelCard" role="dialog" aria-modal="true" aria-labelledby="levelCardName">
+    <div class="win-card level-card">
+      <button class="round-btn" id="levelCloseBtn" aria-label="Stäng"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+      <p id="levelCardNum"></p>
+      <h2 id="levelCardName"></h2>
+      <p id="levelCardEx"></p>
+      <p id="levelCardMedal"></p>
+      <p id="levelCardInfo"></p>
+      <button id="levelPlayBtn" class="big-btn">Spela</button>
+    </div>
+  </div>
+</section>
+
+<!-- FLYGTUREN -->
+<section id="flight" class="screen">
+  <div class="flyer"><div class="mascot-slot" id="flightMascot" data-mood="stand"></div><div class="jetpack-slot"></div></div>
+  <h1 id="flightText"></h1>
+</section>
+
+<!-- TRÄNA FRITT -->
+<section id="start" class="screen">
   <header class="start-head">
+    <button class="round-btn" id="trainHomeBtn" aria-label="Till kartan">
+      <svg viewBox="0 0 24 24" width="28" height="28"><path d="M3 11.5 12 4l9 7.5M6 10v9h4.5v-5h3v5H18v-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     <div class="mascot-slot" data-mood="glad"></div>
     <div class="title">
-      <h1>Klockkul</h1>
-      <p class="sub">Lär dig klockan tillsammans med Miso!</p>
+      <h1>Träna fritt</h1>
+      <p class="sub">Öva på precis det du vill</p>
     </div>
-    <div class="star-badge"><span class="star">★</span><span class="star-count" data-stars>0</span></div>
+    <div class="star-badge"><span class="coin"></span><span class="star-count" data-stars>0</span><span class="kp">KP</span></div>
   </header>
 
   <h2>Välj spel</h2>
   <div class="modes" id="modes">
     <button class="mode" data-mode="dela">
       <span class="mode-icon"><svg viewBox="-24 -24 48 48" width="46" height="46"><circle r="21" fill="rgba(255,255,255,.35)"/><path d="M0 0 L0 -21 A21 21 0 0 1 21 0 Z" fill="#fff"/><path d="M0 0 L21 0 A21 21 0 0 1 0 21 Z" fill="rgba(255,255,255,.7)"/></svg></span>
-      <span class="mode-name">Dela klockan</span>
-      <span class="mode-desc">Hel, halv och kvart</span>
+      <span class="mode-name">Grundläggande</span>
+      <span class="mode-desc">Hel, halv, kvart och minutvisaren</span>
     </button>
     <button class="mode" data-mode="ord">
       <span class="mode-icon">Aa</span>
@@ -51,16 +107,42 @@
 
 </section>
 
+<!-- GARDEROB -->
+<section id="wardrobe" class="screen">
+  <div class="topbar">
+    <button class="round-btn" id="wardrobeHomeBtn" aria-label="Till kartan">
+      <svg viewBox="0 0 24 24" width="28" height="28"><path d="M3 11.5 12 4l9 7.5M6 10v9h4.5v-5h3v5H18v-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <h1 class="wardrobe-title">Misos garderob</h1>
+    <div class="star-badge"><span class="coin"></span><span class="star-count" data-stars>0</span><span class="kp">KP</span></div>
+  </div>
+  <div class="wardrobe-body">
+    <div class="wardrobe-miso">
+      <div class="mascot-slot" id="wardrobeMascot" data-mood="normal"></div>
+      <div class="wardrobe-talk">
+        <div class="bubble"><p class="say" id="wardrobeSay"></p></div>
+        <button id="buyBtn" class="big-btn hidden">Köp</button>
+      </div>
+    </div>
+    <div class="wardrobe-list">
+      <h2>Mina kläder</h2>
+      <div class="outfits" id="ownedOutfits"></div>
+      <h2 id="shopTitle">Att köpa</h2>
+      <div class="outfits" id="shopOutfits"></div>
+    </div>
+  </div>
+</section>
+
 <!-- GAME -->
 <section id="game" class="screen">
   <div class="topbar">
-    <button class="round-btn" id="homeBtn" aria-label="Till start">
+    <button class="round-btn" id="homeBtn" aria-label="Avsluta banan">
       <svg viewBox="0 0 24 24" width="28" height="28"><path d="M3 11.5 12 4l9 7.5M6 10v9h4.5v-5h3v5H18v-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <div class="progress" id="progress"></div>
     <button class="pill-btn hidden" id="h24Toggle">13–24</button>
     <button class="pill-btn" id="minToggle">Minuter</button>
-    <div class="star-badge small"><span class="star">★</span><span id="roundStars">0</span></div>
+    <div class="star-badge small"><span class="coin"></span><span id="roundStars">0</span><span class="kp">KP</span></div>
   </div>
 
   <div class="play">
@@ -68,27 +150,44 @@
       <svg id="clock" viewBox="-200 -200 400 400" aria-label="Analog klocka"></svg>
     </div>
 
-    <div class="panel">
-      <div class="mascot-slot" id="gameMascot" data-mood="normal"></div>
-      <div class="stack">
-      <!-- Miso pratar: uppgiften och svaren på samma ställe -->
-      <div class="bubble" id="bubble">
-        <div class="prompt-label" id="promptLabel">Kan du ställa klockan på</div>
-        <div class="prompt-row">
-          <div id="prompt" class="prompt">…</div>
+    <!-- Miso med sin lilla replik, och pratbubblan med uppgiften, fel svar och tips -->
+    <div class="talk">
+      <div class="miso-stage">
+        <div class="miso-fig">
+          <div class="mascot-slot" id="gameMascot" data-mood="stand"></div>
+          <div class="miso-quote" id="misoQuote"></div>
         </div>
-        <div id="promptExtra" class="prompt-extra"></div>
+      </div>
+      <div class="bubble" id="bubble">
+        <div class="prompt-label" id="promptLabel">Ställ klockan på</div>
+        <div id="prompt" class="prompt">…</div>
         <div id="sayText" class="say"></div>
-      </div>
-
-      <div class="piece-bar hidden" id="pieceBar"></div>
-
-      <div class="actions">
-        <button id="doneBtn" class="big-btn">Klar</button>
         <button id="revealBtn" class="big-btn alt hidden">Visa svaret</button>
-        <button id="nextBtn" class="big-btn next hidden">Nästa</button>
       </div>
-      </div>
+    </div>
+
+    <div class="piece-bar hidden" id="pieceBar"></div>
+    <div class="choice-bar hidden" id="choiceBar"></div>
+
+    <div class="actions">
+      <button id="doneBtn" class="check-btn" aria-label="Klar">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M34.7 53.9 46.8 66 65.3 34"/></svg>
+      </button>
+      <button id="nextBtn" class="check-btn next hidden" aria-label="Nästa">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M32 50H67M53 35 68 50 53 65"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Rätt svar: popup med Nästa-knappen -->
+  <div class="scrim hidden" id="winPopup" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="win-card">
+      <div class="mascot-slot" id="winMascot" data-mood="glad"></div>
+      <h2 id="winTitle">Rätt! Bra jobbat!</h2>
+      <p class="win-extra" id="winExtra"></p>
+      <div class="win-coins" id="winCoins" aria-hidden="true"></div>
+      <p class="win-kp" id="winKp"></p>
+      <button id="winNextBtn" class="big-btn next">Nästa</button>
     </div>
   </div>
 </section>
@@ -97,9 +196,11 @@
 <section id="end" class="screen">
   <div class="end-card">
     <div class="mascot-slot big" data-mood="glad"></div>
-    <h1>Omgången klar!</h1>
+    <h1 id="endTitle">Omgången klar!</h1>
     <div class="medal" id="medal"></div>
-    <p class="end-stars"><span class="star">★</span> <span id="endStars">0</span> av 30 stjärnor</p>
+    <p class="end-stars"><span class="coin"></span> <span id="endStars"></span></p>
+    <div class="end-tank hidden" id="endTank"><p id="endTankText"></p><div class="gauge"><div id="endTankFill"></div></div></div>
+    <button id="unlockBtn" class="unlock hidden">Nytt i garderoben: <b id="unlockName"></b></button>
     <div class="end-btns">
       <button id="againBtn" class="big-btn">Spela igen</button>
       <button id="toStartBtn" class="big-btn alt">Till start</button>
@@ -108,7 +209,9 @@
 </section>
 
 <canvas id="confetti" aria-hidden="true"></canvas>
-<script src="dela.js?v=27"></script>
-<script src="app.js?v=27"></script>
+<script src="dela.js?v=35"></script>
+<script src="garderob.js?v=35"></script>
+<script src="varldar.js?v=35"></script>
+<script src="app.js?v=35"></script>
 </body>
 </html>
