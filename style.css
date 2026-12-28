@@ -321,14 +321,13 @@ body * { text-shadow:none !important; }
   display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 10px; min-width:0;
   background:var(--card); border:4px solid var(--line); border-radius:28px;
 }
-.outfit:active, .wardrobe-btn:active, .unlock:active { transform:scale(.96); }
+.outfit:active, .wardrobe-btn:active { transform:scale(.96); }
 .outfit img { width:100%; height:150px; object-fit:contain; }
 .outfit-name { font-size:19px; font-weight:900; line-height:1.15; }
 .outfit-status { margin-top:auto; font-size:17px; font-weight:800; }
 .outfit.worn { border-color:var(--btn); }
 .outfit.wanted { border-color:var(--accent); }
 .outfit.locked img { filter:brightness(0); opacity:.18; }   /* bara en siluett tills den är upplåst */
-.unlock { padding:12px 24px; border-radius:999px; background:var(--bg); border:2px solid var(--line); font-size:20px; font-weight:700; }
 @media (orientation:portrait) {
   .wardrobe-body { flex-direction:column; }
   .wardrobe-miso { flex:none; flex-direction:row; }
@@ -410,6 +409,9 @@ body * { text-shadow:none !important; }
   .win-card .big-btn { height:84px; margin-top:24px; }
 }
 :root { --next:#0088FF; --next-dark:#0065C7; }   /* blå Nästa-knapp från skissen */
+
+.win-card.outfit-card h2 { font-size:38px; text-wrap:balance; }
+.outfit-card .big-btn.alt { margin-top:14px; }
 
 /* ============ Spelvyn (efter Figma-skisserna "Vertical" och "Horizontal") ============ */
 .play { position:relative; display:grid; gap:0; align-items:stretch; justify-content:stretch; }
@@ -531,6 +533,20 @@ body * { text-shadow:none !important; }
 .tank-dock { display:flex; align-items:flex-end; gap:18px; margin-top:auto; pointer-events:none; }
 .tank-dock .big-btn { pointer-events:auto; width:auto; flex:none; height:72px; padding:0 36px; font-size:30px; }
 
+#tankGauge { pointer-events:auto; padding:0; }   /* hela mätaren går att trycka på */
+
+/* Popupen som förklarar mätaren, med spetsen mot röret */
+.tank-tip {
+  position:absolute; z-index:5; left:88px; top:24px; width:180px; padding:10px 14px 12px; border-radius:16px;
+  background:#2E1D00; border:2px solid #8A5900; color:#fff; pointer-events:auto; animation:pop-in .2s ease-out;
+}
+.tank-tip b { font-size:15px; font-weight:900; line-height:1.2; }
+.tank-tip p { margin:2px 0 0; font-size:13px; font-weight:700; line-height:1.3; }
+.tank-tip::before {
+  content:""; position:absolute; left:-8px; top:18px; width:12px; height:12px; transform:rotate(45deg);
+  background:#2E1D00; border:2px solid #8A5900; border-width:0 0 2px 2px; border-radius:0 0 0 3px;
+}
+
 /* Miso i nedre högra hörnet säger meddelandena */
 .miso-says { flex:1; min-width:0; display:flex; align-items:flex-end; justify-content:flex-end; gap:16px; }
 .tank-card { position:relative; min-width:0; margin-bottom:34px; padding:16px 22px; border-radius:28px; background:var(--card); border:2px solid var(--line); }
@@ -547,11 +563,11 @@ body * { text-shadow:none !important; }
   position:absolute; left:50%; top:0; bottom:40px; width:46px; margin-left:-23px; border-radius:23px; padding:5px;
   background:linear-gradient(90deg, #FFB21A, #FFE07A 30%, #FF9D0A 75%, #D96F00); border:3px solid #12304A;
 }
-.fuel-tube::before { content:""; position:absolute; inset:5px; border-radius:18px; background:linear-gradient(90deg, #0059C9, #0A86FF 45%, #0072EA); box-shadow:inset 0 5px 0 #00307055; }
+.fuel-tube::before { content:""; position:absolute; inset:5px; border-radius:18px; background:linear-gradient(90deg, #7A4E00, #A06A08 45%, #8A5900); box-shadow:inset 0 5px 0 #4A2C0066; }
 .fuel-fill {
   position:absolute; left:5px; right:5px; bottom:5px; border-radius:0 0 18px 18px;
   height:calc(var(--hid) + (100% - 10px - var(--hid)) * var(--fuel, 0)); transition:height .9s ease-out;
-  background:linear-gradient(90deg, #C4105F, #FF4F93 50%, #E3247A); box-shadow:0 -7px 0 #00307055;
+  background:linear-gradient(90deg, #C4105F, #FF4F93 50%, #E3247A); box-shadow:0 -7px 0 #4A2C0066;
 }
 .fuel.full .fuel-fill { border-radius:18px; box-shadow:none; }
 /* Blänket längs röret */
@@ -564,10 +580,6 @@ body * { text-shadow:none !important; }
   box-shadow:inset 0 -6px 0 #D98A06, inset 0 4px 0 #FFF3B8;
 }
 .fuel-icon { width:60px; height:60px; margin-top:-6px; }
-.fuel-count {
-  position:absolute; left:50%; bottom:-10px; transform:translateX(-50%); white-space:nowrap; font-size:18px; font-weight:900; line-height:1;
-  font-variant-numeric:tabular-nums; word-spacing:.12em; color:#FFFDF2; -webkit-text-stroke:3.5px #12304A; paint-order:stroke fill;
-}
 .fuel.full .fuel-coin { animation:fuel-full 1.2s ease-in-out infinite; }
 @keyframes fuel-full { 50% { transform:scale(1.07); } }
 
@@ -645,7 +657,7 @@ body * { text-shadow:none !important; }
 
 /* Repliken ovanför svarsknapparna och pusselbitarna */
 @media (orientation:portrait) { #game.puzzle-mode .miso-quote { top:8%; } }
-/* Slutkortet på små liggande iPads, när både tanken och nya kläder visas */
+/* Slutkortet på små liggande iPads, när tanken visas */
 @media (orientation:landscape) and (max-height:800px) {
   .end-card .mascot-slot.big { width:104px; height:132px; }
   .end-card h1 { font-size:44px; }
@@ -666,8 +678,9 @@ body * { text-shadow:none !important; }
 .welcome-card p { margin:0; line-height:1.2; }
 .welcome-card .welcome-label { font-size:24px; font-weight:860; color:#678FAD; text-transform:uppercase; }
 .welcome-card h2 { font-size:48px; font-weight:860; line-height:1.2; color:#00A774; }
-.welcome-card .welcome-lead { margin-top:20px; font-size:24px; font-weight:590; }
+.welcome-card .welcome-lead { margin-top:20px; font-size:24px; font-weight:590; text-wrap:balance; }
 .welcome-card .welcome-goal { margin-top:20px; font-size:16px; font-weight:590; white-space:pre-line; }
+.welcome-card .welcome-goal:empty { display:none; }
 .welcome-card .big-btn { height:98px; margin-bottom:0; font-size:32px; font-weight:860; letter-spacing:0; border-width:6px; }
 
 /* =====================================================================
@@ -676,14 +689,14 @@ body * { text-shadow:none !important; }
    Ny sorts knapp: lägg till den i listorna och ge den --face (ytan).
    --pb = knappens vanliga luft nertill, --r = rundning
    ===================================================================== */
-:where(.game-btn, .big-btn, .round-btn, .pill-btn, .piece-btn, .choice-btn, .check-btn, .unlock, .world-chip, .node-disc, .level, .mode, .outfit) { position:relative; }
-.game-btn, .big-btn, .round-btn, .pill-btn, .piece-btn, .choice-btn, .check-btn, .unlock, .world-chip, .node-disc, .level, .mode, .outfit {
+:where(.game-btn, .big-btn, .round-btn, .pill-btn, .piece-btn, .choice-btn, .check-btn, .world-chip, .node-disc, .level, .mode, .outfit) { position:relative; }
+.game-btn, .big-btn, .round-btn, .pill-btn, .piece-btn, .choice-btn, .check-btn, .world-chip, .node-disc, .level, .mode, .outfit {
   --out:#12304A; --lip:7px; --line-w:3px; --r:999px; --pb:0px; --shine:#ffffff38; --rim:#ffffff73;
   isolation:isolate; border:var(--line-w) solid var(--out) !important; border-radius:var(--r); box-shadow:none !important;
   padding-bottom:calc(var(--pb) + var(--lip)) !important;
   background-color:var(--face) !important; background-image:linear-gradient(#00102855, #00102855) !important;   /* underkanten = ytan fast mörkare */
 }
-.game-btn::before, .big-btn::before, .round-btn::before, .pill-btn::before, .piece-btn::before, .choice-btn::before, .check-btn::before, .unlock::before,
+.game-btn::before, .big-btn::before, .round-btn::before, .pill-btn::before, .piece-btn::before, .choice-btn::before, .check-btn::before,
 .world-chip::before, .node-disc::before, .level::before, .mode::before, .outfit::before {
   content:""; position:absolute; z-index:-1; inset:0 0 var(--lip); border-radius:calc(var(--r) - var(--line-w));
   background:
@@ -710,7 +723,7 @@ body * { text-shadow:none !important; }
 .node-disc { --face:var(--w-node); }
 
 /* Vita knappar och kort */
-.big-btn.alt, .piece-btn, .choice-btn, .unlock, .mode, .outfit, .node.locked .node-disc {
+.big-btn.alt, .piece-btn, .choice-btn, .mode, .outfit, .node.locked .node-disc {
   --face:#FFFFFF; --rim:#E4F1FC; --shine:#fff0; color:var(--ink); -webkit-text-stroke-width:0;
 }
 .end-btns.map-first #toStartBtn { --face:#1FB573; --rim:#ffffff73; --shine:#ffffff38; color:#FFFDF2; -webkit-text-stroke-width:5px; }
@@ -721,7 +734,7 @@ body * { text-shadow:none !important; }
 .outfit.wanted { --out:var(--accent); }
 
 /* Mått */
-.pill-btn, .unlock { --pb:10px; }
+.pill-btn { --pb:10px; }
 .piece-btn { --r:26px; --pb:8px; }
 .choice-btn { --pb:8px; --lip:6px; }
 .level { --r:30px; --pb:16px; --lip:9px; }
@@ -735,7 +748,7 @@ body * { text-shadow:none !important; }
 .node.exam .node-disc { --r:2.6cqw; }
 
 /* Tryck: knappen sjunker ner */
-.game-btn:active, .big-btn:active, .round-btn:active, .pill-btn:active, .piece-btn:active, .choice-btn:active, .check-btn:active, .unlock:active,
+.game-btn:active, .big-btn:active, .round-btn:active, .pill-btn:active, .piece-btn:active, .choice-btn:active, .check-btn:active,
 .world-chip:active, .node:active .node-disc, .level:active, .mode:active, .outfit:active { --lip:3px; transform:translateY(4px) !important; }
 .node:active .node-disc { --lip:.3cqw; }
 div.game-btn:active { --lip:7px; transform:none !important; }      /* Kattpengarna är ingen knapp */

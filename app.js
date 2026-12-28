@@ -28,14 +28,27 @@ function outfit(name) {
     cool: `mascot/tummeupp_${name}.png`, hoppar: `mascot/tummeupp_${name}.png`,
   };
 }
+// Utstyrslar med bara en bild, där Miso står på alla fyra: samma bild i alla lägen.
+function standing(name) {
+  const all = Object.fromEntries(Object.keys(MASCOT_IMAGES).map(mood => [mood, `mascot/neutral_${name}.png`]));
+  return { ...all, stand: `mascot/staende_${name}.png` };     // samma mått som staende.png
+}
 // world  = världen den hör till
 // levels = så många banor i den världen man behöver silver eller guld på för att låsa upp
 // price  = vad den kostar i Kattpengar (KP) (0 = har man från början)
-// face   = var huvudet sitter i neutral-bilden: mitten x, mitten y, storlek (visas i pilen på kartan)
+// face   = var huvudet sitter i neutral-bilden: mitten x, mitten y, storlek (visas i pilen på kartan och i popuper)
 const OUTFITS = [
   { id: 'vanlig', name: 'Vanliga Miso',     world: 1, levels: 0, price: 0,   face: [252, 146, 292], images: MASCOT_IMAGES },
   { id: 'keps',   name: 'Keps och ryggsäck', world: 1, levels: 2, price: 50,  face: [252, 146, 292], images: outfit('keps') },
   { id: 'rymd',   name: 'Rymddräkt',        world: 2, levels: 2, price: 120, face: [229, 136, 268], images: outfit('rymd') },
+  { id: 'fotboll', name: 'Fotbollsspelare', world: 3, levels: 2, price: 80, face: [341, 189, 208], images: standing('fotboll') },
+  { id: 'rosa', name: 'Rosa mysdräkt', world: 4, levels: 2, price: 80, face: [334, 190, 228], images: standing('rosa') },
+  { id: 'minecraft', name: 'Minecraft', world: 5, levels: 2, price: 100, face: [345, 194, 204], images: standing('minecraft') },
+  { id: 'dracula', name: 'Dracula', world: 5, levels: 4, price: 100, face: [349, 266, 170], images: standing('dracula') },
+  { id: 'darth_vader', name: 'Darth Vader', world: 6, levels: 2, price: 120, face: [358, 238, 194], images: standing('darth_vader') },
+  { id: 'julgran', name: 'Julgran', world: 7, levels: 2, price: 100, face: [342, 196, 210], images: standing('julgran') },
+  { id: 'ufo', name: 'Ufo', world: 8, levels: 2, price: 120, face: [341, 181, 226], images: standing('ufo') },
+  { id: 'astrobot', name: 'Astro Bot', world: 8, levels: 4, price: 150, face: [348, 193, 213], images: standing('astrobot') },
 ];
 
 const HAPPY_MOODS = ['glad', 'tumme', 'cool', 'hoppar'];
@@ -78,7 +91,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
    ===================================================================== */
 const STORE_KEY = 'klockkul-v1';
 const store = (() => {
-  const defaults = { stars: 0, spent: 0, owned: [], wearing: 'vanlig', seen: [], best: {}, world: 1, landed: 0, master: false, fuel: {}, unlocked: null, showMinutes: true, show24: true, mode: 'ord' };
+  const defaults = { stars: 0, spent: 0, owned: [], wearing: 'vanlig', seen: [], told: [], best: {}, world: 1, landed: 0, cleared: 0, master: false, fuel: {}, unlocked: null, showMinutes: true, show24: true, mode: 'ord' };
   try { return Object.assign(defaults, JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); }
   catch { return defaults; }
 })();
@@ -191,13 +204,23 @@ function initMascots() {
     };
     img.src = MASCOT_IMAGES[m];
   });
-  // Förladda utstyrslarna i bakgrunden så att bytet går direkt
-  OUTFITS.forEach(o => Object.values(o.images).forEach(src => { new Image().src = src; }));
+  // Förladda Misos egna utstyrslar i bakgrunden så att bytet går direkt
+  OUTFITS.filter(isOwned).forEach(o => Object.values(o.images).forEach(src => { new Image().src = src; }));
+}
+
+// Centrerar huvudet i den runda ramen. Behövs när Miso står på alla fyra, för då sitter huvudet till höger.
+// whole: visa hela Miso, så att dräkten syns.
+function frameFace(box, o, whole) {
+  const s = box.querySelector('img').style, [cx, cy, size] = o.face, standing = o.images.normal === o.images.glad;
+  const w = whole ? 72 : 62 * 460 / size;                 // annars fyller huvudet 62 % av ramen
+  const left = whole ? 14 : 50 - cx / 460 * w, top = whole ? 4 : 42 - cy / 460 * w;
+  s.cssText = standing ? `position:absolute; margin:0; width:${w}%; left:${left}%; top:${top}%` : '';
 }
 
 function setMood(slot, mood, animate = true) {
   slot.dataset.mood = mood;
   if (useMascotImages) slot.querySelector('img').src = wornOutfit().images[mood];
+  if (slot.classList.contains('medallion')) frameFace(slot, wornOutfit());
   if (!animate) return;
   slot.classList.remove('bounce', 'tilt');
   void slot.offsetWidth; // starta om animationen
@@ -600,7 +623,6 @@ function next() {
 
 function endRound() {
   const key = G.world ? `w${G.world}-${G.level}` : `${G.mode}-${G.level}`;
-  const lockedBefore = OUTFITS.filter(o => !isUnlocked(o));
   store.best[key] = Math.max(store.best[key] || 0, G.score);
   save();
   const medal = medalFor(G.score, G.queue.length * 3);
@@ -611,9 +633,6 @@ function endRound() {
   if (G.world) endWorldRound();
   $('#toStartBtn').textContent = G.world ? 'Till kartan' : 'Fler övningar';
   $('.end-btns').classList.toggle('map-first', !!G.world);   // på kartan är det vanligaste att gå vidare
-  const unlocked = lockedBefore.filter(isUnlocked);
-  $('#unlockBtn').classList.toggle('hidden', !unlocked.length);
-  $('#unlockName').textContent = unlocked.map(o => o.name).join(' och ');
 
   showScreen('end');
   setMood($('#end .mascot-slot'), 'hoppar');
@@ -726,19 +745,23 @@ function init() {
   $('#againBtn').onclick = () => G.world ? startWorldRound(G.world, G.level) : startRound(G.level);
   $('#wardrobeBtn').onclick = openWardrobe;
   $('#start .mascot-slot').onclick = openWardrobe;
-  $('#unlockBtn').onclick = openWardrobe;
+  $('#outfitGoBtn').onclick = () => { closeOutfitNews(); openWardrobe(); };
+  $('#outfitLaterBtn').onclick = closeOutfitNews;
   $('#wardrobeHomeBtn').onclick = () => openMap();
   $('#buyBtn').onclick = buyOutfit;
   $('#toStartBtn').onclick = leaveRound;
   $('#trainBtn').onclick = () => showScreen('start');
   $('#trainHomeBtn').onclick = () => openMap();
   $('#flyBtn').onclick = flyToNext;
+  $('#tankGauge').onclick = tapTank;
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#tankGauge')) closeTankTip(); });
   $('#levelCloseBtn').onclick = closeLevelCard;
   $('#levelCard').onclick = e => { if (e.target === e.currentTarget) closeLevelCard(); };
 
   $('#welcomeBtn').onclick = closeWelcome;
   WORLDS.filter(w => w.ready && w.id <= store.world + 1).forEach(w => { new Image().src = w.img; });   // så att bytet av karta går direkt
 
+  fillIfDone(store.world);       // sparat innan provet blev låst
   openMap(store.world);
   showWelcome();                 // första gången, eller om appen stängdes mitt i flygturen
 

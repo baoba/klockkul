@@ -3,18 +3,20 @@
 /* =====================================================================
    VÄRLDARNA – kartan, banorna, tanken och jetpacken
 
-   Varje värld har sex banor med sex uppgifter. Bana 1–5 öppnas i tur och ordning.
-   Den sista är ett prov som är öppet från början.
+   Varje värld har sex banor med sex uppgifter. De öppnas i tur och ordning.
+   Den sista är ett prov.
 
    Kattpengar: 3/2/1 per uppgift. En bana som redan har guld ger 1 per rätt svar.
    Tanken:     varje KP man tjänar i världen fyller också tanken. Pengarna finns kvar till kläder.
-               Guld på provet fyller tanken direkt. Full tank = flyg till nästa värld.
+               Den stannar vid TANK_WAIT tills alla sex banor är klara. Då blir den full,
+               och en popup säger att det är dags att flyga till nästa värld.
 
    Ny värld: fyll i levels och kartan (img, sky, plates) och sätt ready: true.
    ===================================================================== */
 
 const WORLD_ROUND = 6;            // uppgifter per bana
 const TANK = 70;                  // KP som behövs för att fylla tanken (högst 108 i en värld)
+const TANK_WAIT = 60;             // så långt når tanken innan alla banor är klara
 const REPEATS = 2;                // så många av de sex uppgifterna kommer från tidigare världar
 const EXAM = 6;                   // sista banan är provet
 
@@ -192,16 +194,17 @@ const worldById = id => WORLDS[id - 1];
 
 /* ---------- Vad man har klarat ---------- */
 const worldBest = (w, l) => store.best[`w${w}-${l}`];
-const levelOpen = (w, l) => w <= store.world && (l === 1 || l === EXAM || worldBest(w, l - 1) !== undefined);
+const levelOpen = (w, l) => w <= store.world && (l === 1 || worldBest(w, l) !== undefined || worldBest(w, l - 1) !== undefined);
 const hasGold = (w, l) => worldBest(w, l) !== undefined && medalFor(worldBest(w, l), WORLD_ROUND * 3).name === 'Guld';
 const hasSilver = (w, l) => worldBest(w, l) !== undefined && medalFor(worldBest(w, l), WORLD_ROUND * 3).name !== 'Brons';
 const silversInWorld = w => [1, 2, 3, 4, 5, 6].filter(l => hasSilver(w, l)).length;
 const fuelIn = w => store.fuel[w] || 0;
+const worldDone = w => [1, 2, 3, 4, 5, 6].every(l => worldBest(w, l) !== undefined);
 const tankFull = w => fuelIn(w) >= TANK;
 const isMaster = () => store.world === WORLDS.length && tankFull(WORLDS.length);     // hela spelet är klart
-const hasJetpack = () => store.world > 1 || tankFull(1);
 
-function addFuel(w, kp) { store.fuel[w] = Math.min(TANK, fuelIn(w) + kp); }
+function addFuel(w, kp) { store.fuel[w] = Math.max(fuelIn(w), Math.min(TANK_WAIT, fuelIn(w) + kp)); }
+function fillIfDone(w) { if (worldDone(w)) store.fuel[w] = TANK; }
 
 // Banan Miso står på: nästa ospelade, annars den första utan guld
 function currentLevel(w) {
@@ -392,7 +395,15 @@ function openMap(w = viewWorld, message) {
   viewWorld = Math.min(w, store.world);
   showScreen('map');
   renderMap(message);
-  if (isMaster() && !store.master) showMaster();
+  celebrateWorld();
+  showOutfitNews();
+}
+
+// Popupen när alla banor i världen är klara. Visas en gång per värld (store.cleared = senaste världen).
+function celebrateWorld() {
+  const w = store.world, next = worldById(w + 1);
+  if (isMaster()) { if (!store.master) showMaster(); }
+  else if (w > store.cleared && worldDone(w) && tankFull(w) && next && next.ready) showCleared();
 }
 
 const place = (e, [x, y]) => { e.style.left = x + '%'; e.style.top = y + '%'; };
@@ -436,7 +447,7 @@ function renderMap(message) {
     b.setAttribute('aria-label', `Värld ${x.id}, ${x.name}${open ? '' : ', låst'}`);
     b.innerHTML = open ? x.id : LOCK;
     b.onclick = () => open ? openMap(x.id)
-      : mapSay(x.id === store.world + 1 ? `Fyll tanken så flyger vi till ${x.name}!` : `${x.name} ligger längre bort. Vi tar en värld i taget!`);
+      : mapSay(x.id === store.world + 1 ? `Klara alla banor så flyger vi till ${x.name}!` : `${x.name} ligger längre bort. Vi tar en värld i taget!`);
     row.appendChild(b);
   });
 
@@ -453,7 +464,7 @@ function renderMap(message) {
     b.innerHTML = `<span class="node-disc">${!open ? LOCK : exam ? FLAG : l}</span>
       ${best !== undefined ? `<span class="node-medal">${medalFor(best, WORLD_ROUND * 3).emoji}</span>` : ''}`;
     b.setAttribute('aria-label', `${exam ? 'Provet' : `Bana ${l}, ${L.name}`}${open ? '' : ', låst'}`);
-    b.onclick = () => open ? openLevelCard(l) : mapSay(`Klara bana ${l - 1} först, så öppnas den här.`);
+    b.onclick = () => open ? openLevelCard(l) : mapSay(exam ? 'Klara alla andra banor först, så öppnas provet.' : `Klara bana ${l - 1} först, så öppnas den här.`);
     place(b, W.plates[i]);
     nodes.appendChild(b);
   });
@@ -468,11 +479,18 @@ const mapSay = text => { $('#tankText').textContent = text; };
 function fillGauge(gauge, w) {
   gauge.style.setProperty('--fuel', Math.min(1, fuelIn(w) / TANK));
   gauge.classList.toggle('full', tankFull(w));
-  gauge.querySelector('.fuel-count').textContent = `${fuelIn(w)} av ${TANK}`;
 }
+
+// Trycker man på mätaren förklarar en liten popup vad den är. Den stängs när man trycker igen eller någon annanstans.
+function tapTank() {
+  $('#tankTipText').textContent = tankFull(viewWorld) ? (worldById(viewWorld + 1) ? 'Den är full. Dags att flyga!' : 'Den är full. Bra jobbat!') : 'Tanka din jetpack genom att klara av banorna.';
+  $('#tankTip').classList.toggle('hidden');
+}
+const closeTankTip = () => $('#tankTip').classList.add('hidden');
 
 function renderTank(message) {
   const w = viewWorld, next = worldById(w + 1), full = tankFull(w), passed = w < store.world;
+  closeTankTip();
   fillGauge($('#tankGauge'), w);
   $('#tankGauge').classList.toggle('hidden', passed);
   const canFly = full && !passed && next && next.ready;
@@ -481,10 +499,10 @@ function renderTank(message) {
   mapSay(message || (
     passed ? 'Här har vi redan varit. Du kan alltid samla fler Kattpengar och guld!'
     : canFly ? (w === 1 ? `Jetpacken är vår! Nu flyger vi till ${next.name}!` : `Tanken är full! Nu flyger vi till ${next.name}!`)
-    : !next ? (full ? 'Du har klarat sista världen. Nu är du en klockmästare!' : 'Sista världen! Fyll mätaren så är du en klockmästare!')
+    : !next ? (full ? 'Du har klarat sista världen. Nu är du en klockmästare!' : 'Sista världen! Klara alla banor så är du en klockmästare!')
     : full ? `Tanken är full! ${next.name} är inte färdig än, men snart.`
-    : w === 1 ? 'Samla Kattpengar till en jetpack!'
-    : `Tanken är tom igen. Fyll den så flyger vi till ${next.name}!`.replace('tom igen', fuelIn(w) ? 'inte full än' : 'tom')));
+    : w === 1 ? 'Klara alla banor så kanske vi hittar en jetpack!'
+    : `Klara alla banor så flyger vi till ${next.name}!`));
 }
 
 /* ---------- Kortet innan man startar en bana ---------- */
@@ -495,7 +513,7 @@ function openLevelCard(l) {
   $('#levelCardEx').textContent = exam ? 'Lite av allt i världen' : `”${L.ex}”`;
   $('#levelCardMedal').textContent = best === undefined ? '' : medalFor(best, WORLD_ROUND * 3).emoji;
   $('#levelCardInfo').innerHTML = hasGold(w, l) ? `Du har redan guld här. Nu ger varje rätt svar 1 KP ${COIN}`
-    : exam && !tankFull(w) && w === store.world ? 'Ta guld så fylls tanken direkt!'
+    : exam && !tankFull(w) && w === store.world ? 'Klara provet så blir tanken full!'
     : `Samla upp till ${WORLD_ROUND * 3} KP ${COIN}`;
   $('#levelPlayBtn').onclick = () => { closeLevelCard(); startWorldRound(w, l); };
   $('#levelCard').classList.remove('hidden');
@@ -505,9 +523,7 @@ const closeLevelCard = () => $('#levelCard').classList.add('hidden');
 /* ---------- Slutsidan efter en bana ---------- */
 function endWorldRound() {
   const w = G.world, max = WORLD_ROUND * 3, medal = medalFor(G.score, max);
-  const wasFull = tankFull(w);
-  if (G.level === EXAM && medal.name === 'Guld') addFuel(w, TANK);
-  const examFill = !wasFull && tankFull(w);
+  fillIfDone(w);
   const full = tankFull(w) && !G.fuelBefore && w === store.world;
   save();
   $('#endTitle').textContent = G.level === EXAM ? 'Provet klart!' : `Bana ${w}-${G.level} klar!`;
@@ -515,8 +531,10 @@ function endWorldRound() {
   $('#endTank').classList.toggle('hidden', w < store.world);
   fillGauge($('#endTankGauge'), w);
   $('#endTankText').textContent = full
-    ? (examFill ? 'Guld på provet! ' : '') + (w === 1 ? 'Jetpacken är vår!' : w === WORLDS.length ? 'Du är en klockmästare!' : 'Tanken är full!')
-    : `${w === 1 && !hasJetpack() ? 'Jetpack' : 'Tank'}: ${fuelIn(w)} av ${TANK}`;
+    ? (w === 1 ? 'Jetpacken är vår!' : w === WORLDS.length ? 'Du är en klockmästare!' : 'Tanken är full!')
+    : fuelIn(w) >= TANK_WAIT ? 'Tanken är nästan full! Klara alla banor.' : 'Tanken fylls på!';
+  // Först får man se medaljen, sedan kommer popupen
+  if (full) setTimeout(() => { if ($('#end').classList.contains('active')) celebrateWorld(); }, 1800);
 }
 
 /* ---------- Flygturen till nästa värld ---------- */
@@ -540,6 +558,7 @@ function flyToNext() {
 
 // Välkomstpopupen. Visas en gång per värld (store.landed = senaste världen man har fått den i).
 const OUT_OF_FUEL = 'Tyvärr tog all bensin slut på vägen hit. För att komma till nästa värld, klara av banorna så fyller du på din jetpack igen.';
+let welcomeNext = null;            // det som händer när man trycker på popupens knapp
 function showWelcome() {
   const w = store.world;
   if (w <= store.landed || fuelIn(w) > 0) return;
@@ -553,7 +572,22 @@ function showWelcome() {
   $('#welcomeGoal').textContent = W.goal || OUT_OF_FUEL;
   $('#welcomePopup').classList.remove('hidden');
 }
-// Visas en gång, när mätaren i den sista världen är full
+function showCleared() {
+  const w = store.world, W = worldById(w);
+  store.cleared = w;
+  save();
+  $('#welcomeCard').style.setProperty('--map', `url("${W.img}")`);
+  $('#welcomeCard').classList.remove('master');
+  $('#welcomeLabel').textContent = 'Du har klarat';
+  $('#welcomeTitle').textContent = W.name;
+  $('#welcomeText').textContent = `och ${w === 1 ? 'hittat en' : 'fyllt på din'} jetpack, dags att flyga till nästa värld!`;
+  $('#welcomeGoal').textContent = '';
+  $('#welcomeBtn').textContent = 'Flyg till nästa värld';
+  welcomeNext = flyToNext;
+  $('#welcomePopup').classList.remove('hidden');
+  confetti(120);
+}
+// Visas en gång, när alla banor i den sista världen är klara
 function showMaster() {
   $('#welcomeCard').style.setProperty('--map', `url("${worldById(WORLDS.length).img}")`);
   $('#welcomeCard').classList.add('master');
@@ -570,6 +604,10 @@ function closeWelcome() {
   store.landed = store.world;
   save();
   $('#welcomePopup').classList.add('hidden');
+  const go = welcomeNext;
+  welcomeNext = null;
+  if (go) go();
+  else if ($('#map').classList.contains('active')) showOutfitNews();
 }
 
 /* ---------- Små bilder ---------- */

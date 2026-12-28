@@ -1,12 +1,20 @@
 // Nätverk först, cache som reserv – så appen fungerar offline men alltid hämtar nyaste versionen när det går.
-const CACHE = 'klockkul-v54';
+const CACHE = 'klockkul-v65';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'dela.js', 'garderob.js', 'varldar.js', 'manifest.webmanifest',
   'kartor/klippkullarna.jpg', 'kartor/molntopparna.jpg', 'kartor/glitterfallen.jpg', 'kartor/soloknen.jpg',
   'kartor/svampgruvorna.jpg', 'kartor/lavatrasket.jpg', 'kartor/blomoarna.jpg', 'kartor/stjarnvarlden.jpg',
   'mascot/mynt.png', 'mascot/jetpack.png', 'mascot/miso_flyger.png', 'mascot/staende.png', 'mascot/neutral.png', 'mascot/glad.png', 'mascot/fundersam.png', 'mascot/hoppar.png',
   'mascot/flagga.png', 'mascot/tummeupp_glad.png', 'mascot/tummeupp_cool.png',
   'mascot/neutral_keps.png', 'mascot/fundersam_keps.png', 'mascot/tummeupp_keps.png',
-  'mascot/neutral_rymd.png', 'mascot/fundersam_rymd.png', 'mascot/tummeupp_rymd.png', 'icon-512.png', 'apple-touch-icon.png'];
+  'mascot/neutral_rymd.png', 'mascot/fundersam_rymd.png', 'mascot/tummeupp_rymd.png', 'icon-512.png', 'apple-touch-icon.png',
+  'mascot/neutral_fotboll.png', 'mascot/staende_fotboll.png',
+  'mascot/neutral_rosa.png', 'mascot/staende_rosa.png',
+  'mascot/neutral_minecraft.png', 'mascot/staende_minecraft.png',
+  'mascot/neutral_dracula.png', 'mascot/staende_dracula.png',
+  'mascot/neutral_darth_vader.png', 'mascot/staende_darth_vader.png',
+  'mascot/neutral_julgran.png', 'mascot/staende_julgran.png',
+  'mascot/neutral_ufo.png', 'mascot/staende_ufo.png',
+  'mascot/neutral_astrobot.png', 'mascot/staende_astrobot.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(FILES.map(f => c.add(f)))));
   self.skipWaiting();

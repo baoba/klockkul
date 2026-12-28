@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-512.png">
 <title>Klockkul</title>
-<link rel="stylesheet" href="style.css?v=64">
+<link rel="stylesheet" href="style.css?v=75">
 </head>
 <body>
 
@@ -46,7 +46,8 @@
   </div>
 
   <div class="tank-dock">
-    <div class="fuel" id="tankGauge"><div class="fuel-tube"><div class="fuel-fill"></div></div><div class="fuel-coin"><img class="fuel-icon" src="mascot/jetpack.png" alt=""></div><span class="fuel-count"></span></div>
+    <button class="fuel" id="tankGauge" aria-label="Bensintank"><div class="fuel-tube"><div class="fuel-fill"></div></div><div class="fuel-coin"><img class="fuel-icon" src="mascot/jetpack.png" alt=""></div></button>
+    <div class="tank-tip hidden" id="tankTip" role="status"><b>Bensintank</b><p id="tankTipText"></p></div>
     <button id="flyBtn" class="big-btn next hidden">Flyg!</button>
     <div class="miso-says">
       <div class="tank-card"><p id="tankText" aria-live="polite"></p></div>
@@ -63,19 +64,6 @@
       <p id="levelCardMedal"></p>
       <p id="levelCardInfo"></p>
       <button id="levelPlayBtn" class="big-btn">Spela</button>
-    </div>
-  </div>
-
-  <!-- Välkommen till världen. Mått från Figma-skissen "Världar popups" -->
-  <div class="scrim hidden" id="welcomePopup" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
-    <div class="welcome-card" id="welcomeCard"><img class="master-miso" src="mascot/miso_flyger.png" alt="">
-      <div class="welcome-text">
-        <p class="welcome-label" id="welcomeLabel"></p>
-        <h2 id="welcomeTitle"></h2>
-        <p class="welcome-lead" id="welcomeText"></p>
-        <p class="welcome-goal" id="welcomeGoal"></p>
-      </div>
-      <button id="welcomeBtn" class="big-btn next">Börja spela</button>
     </div>
   </div>
 </section>
@@ -218,9 +206,8 @@
     <p class="end-stars"><span class="coin"></span> <span id="endStars"></span></p>
     <div class="end-tank hidden" id="endTank">
       <p id="endTankText"></p>
-      <div class="fuel" id="endTankGauge"><div class="fuel-tube"><div class="fuel-fill"></div></div><div class="fuel-coin"><img class="fuel-icon" src="mascot/jetpack.png" alt=""></div><span class="fuel-count"></span></div>
+      <div class="fuel" id="endTankGauge"><div class="fuel-tube"><div class="fuel-fill"></div></div><div class="fuel-coin"><img class="fuel-icon" src="mascot/jetpack.png" alt=""></div></div>
     </div>
-    <button id="unlockBtn" class="unlock hidden">Nytt i garderoben: <b id="unlockName"></b></button>
     <div class="end-btns">
       <button id="againBtn" class="big-btn">Spela igen</button>
       <button id="toStartBtn" class="big-btn alt">Till start</button>
@@ -229,9 +216,34 @@
 </section>
 
 <canvas id="confetti" aria-hidden="true"></canvas>
-<script src="dela.js?v=64"></script>
-<script src="garderob.js?v=64"></script>
-<script src="varldar.js?v=64"></script>
-<script src="app.js?v=64"></script>
+<!-- Popup när man kommer till en värld, klarar den eller blir klockmästare. Ligger över alla sidor.
+     Mått från Figma-skissen "Världar popups". -->
+<div class="scrim hidden" id="welcomePopup" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <div class="welcome-card" id="welcomeCard"><img class="master-miso" src="mascot/miso_flyger.png" alt="">
+    <div class="welcome-text">
+      <p class="welcome-label" id="welcomeLabel"></p>
+      <h2 id="welcomeTitle"></h2>
+      <p class="welcome-lead" id="welcomeText"></p>
+      <p class="welcome-goal" id="welcomeGoal"></p>
+    </div>
+    <button id="welcomeBtn" class="big-btn next">Börja spela</button>
+  </div>
+</div>
+
+<!-- Popup på kartan när en ny dräkt har låsts upp -->
+<div class="scrim hidden" id="outfitPopup" role="dialog" aria-modal="true" aria-labelledby="outfitTitle">
+  <div class="win-card outfit-card">
+    <div class="medallion"><img id="outfitImg" alt=""></div>
+    <h2 id="outfitTitle">Du har låst upp en ny dräkt.</h2>
+    <p class="win-extra">Besök garderoben för att köpa den.</p>
+    <button id="outfitGoBtn" class="big-btn next">Till garderoben</button>
+    <button id="outfitLaterBtn" class="big-btn alt">Senare</button>
+  </div>
+</div>
+
+<script src="dela.js?v=75"></script>
+<script src="garderob.js?v=75"></script>
+<script src="varldar.js?v=75"></script>
+<script src="app.js?v=75"></script>
 </body>
 </html>

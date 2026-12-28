@@ -36,6 +36,20 @@ function openWardrobe() {
 // Upplåsta utstyrslar som varken är köpta eller sedda
 const newOutfits = () => OUTFITS.filter(o => !isOwned(o) && isUnlocked(o) && !store.seen.includes(o.id));
 
+// Popupen på kartan när en dräkt har låsts upp. Visas en gång per dräkt (store.told), pricken på Garderob sitter kvar.
+// Den väntar om en annan popup är framme eller på väg.
+function showOutfitNews() {
+  const news = newOutfits().filter(o => !store.told.includes(o.id));
+  if (!news.length || store.world > store.landed || !$('#welcomePopup').classList.contains('hidden')) return;
+  news.forEach(o => store.told.push(o.id));
+  save();
+  $('#outfitImg').src = news[0].images.normal;
+  frameFace($('#outfitPopup .medallion'), news[0], true);
+  $('#outfitPopup').classList.remove('hidden');
+  confetti(120);
+}
+const closeOutfitNews = () => $('#outfitPopup').classList.add('hidden');
+
 function wardrobeSay(text) { $('#wardrobeSay').innerHTML = text; }
 
 function renderWardrobe() {

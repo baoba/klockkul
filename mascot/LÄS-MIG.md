@@ -51,10 +51,11 @@ Miso har på sig den valda utstyrseln i hela appen. Namn, pris och krav står i 
 |---|---|
 | keps | `neutral_keps.png`, `fundersam_keps.png`, `tummeupp_keps.png` |
 | rymd | `neutral_rymd.png`, `fundersam_rymd.png`, `tummeupp_rymd.png` |
+| fotboll, rosa, minecraft, dracula, darth_vader, julgran, ufo, astrobot | `neutral_NAMN.png`, `staende_NAMN.png` (en enda bild i alla lägen) |
 
 `neutral_` visas när Miso väntar på svar, `fundersam_` vid fel svar och `tummeupp_`
 vid rätt svar och när omgången är klar.
 
 **Ny utstyrsel:** lägg tre bilder i samma format (1728×2304, genomskinlig bakgrund) i
 `original/` med namnen `neutral_NAMN.png`, `fundersam_NAMN.png` och `tummeupp_NAMN.png`,
-och be Claude lägga in dem.
+och be Claude lägga in dem. Det går också med en enda kvadratisk bild i stående pose, `original/NAMN.png`.
