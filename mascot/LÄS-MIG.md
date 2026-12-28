@@ -33,18 +33,14 @@ Byt sista meningen för de andra två:
 - glad: *"Expression: overjoyed, jumping with arms up, huge smile."*
 - fundersam: *"Expression: curious and thoughtful, head tilted, one hand on chin, encouraging — not sad."*
 
-## Myntet
+## Flygturen
 
-`mynt.png` är Kattpengarna (KP). Beskuren och förminskad från `original/mynt.png`.
-
-## Jetpacken
-
-`jetpack.png` visas i tankens mätare. `miso_flyger.png` visas när Miso flyger till nästa värld.
-Båda är beskurna och förminskade från bilderna med samma namn i `original/`.
+`miso_flyger.png` visas när Miso flyger till nästa värld. Beskuren och förminskad från `original/miso_flyger.png`.
+Myntet, jetpacken och guldstjärnan ligger i mappen `ikoner/`.
 
 ## Utstyrslar (Misos garderob)
 
-Utstyrslarna hör till varsin värld, låses upp med silver eller guld på banor där och köps för Kattpengar (KP).
+Utstyrslarna hör till varsin värld, låses upp med silver eller guldstjärna på banor där och köps för Kattpengar (KP).
 Miso har på sig den valda utstyrseln i hela appen. Namn, pris och krav står i `OUTFITS` i `app.js`.
 
 | Utstyrsel | Filer |

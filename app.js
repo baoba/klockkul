@@ -34,7 +34,7 @@ function standing(name) {
   return { ...all, stand: `mascot/staende_${name}.png` };     // samma mått som staende.png
 }
 // world  = världen den hör till
-// levels = så många banor i den världen man behöver silver eller guld på för att låsa upp
+// levels = så många banor i den världen man behöver silver eller guldstjärna på för att låsa upp
 // price  = vad den kostar i Kattpengar (KP) (0 = har man från början)
 // face   = var huvudet sitter i neutral-bilden: mitten x, mitten y, storlek (visas i pilen på kartan och i popuper)
 const OUTFITS = [
@@ -66,13 +66,13 @@ const LEVELS = [
 
 
 const MEDALS = [
-  { min: .88, emoji: '🥇', name: 'Guld' },      // andel av högsta möjliga (27 av 30, 16 av 18)
-  { min: .66, emoji: '🥈', name: 'Silver' },    // 20 av 30, 12 av 18
+  { min: 1,   emoji: '<span class="star"></span>', name: 'Guldstjärna' },      // full pott (30 av 30, 18 av 18). Bilden är ikoner/star.png
+  { min: .66, emoji: '🥈', name: 'Silver' },    // andel av högsta möjliga: 20 av 30, 12 av 18
   { min: 0,   emoji: '🥉', name: 'Brons' },
 ];
 const medalFor = (score, max) => MEDALS.find(m => score / max >= m.min);
 
-// Kattpengar (KP) – myntbilden är mascot/mynt.png (.coin i style.css).
+// Kattpengar (KP) – myntbilden är ikoner/mynt.png (.coin i style.css).
 // I sparad data heter de fortfarande "stars", så att det man redan har tjänat finns kvar.
 const COIN = '<span class="coin"></span>';
 
@@ -751,6 +751,9 @@ function init() {
   $('#buyBtn').onclick = buyOutfit;
   $('#toStartBtn').onclick = leaveRound;
   $('#trainBtn').onclick = () => showScreen('start');
+  $('#worldsBtn').onclick = openWorlds;
+  addEventListener('resize', centerWorlds);
+  $('#worldsHomeBtn').onclick = () => openMap();
   $('#trainHomeBtn').onclick = () => openMap();
   $('#flyBtn').onclick = flyToNext;
   $('#tankGauge').onclick = tapTank;
@@ -759,6 +762,7 @@ function init() {
   $('#levelCard').onclick = e => { if (e.target === e.currentTarget) closeLevelCard(); };
 
   $('#welcomeBtn').onclick = closeWelcome;
+  new Image().src = 'kartor/varldskartan.jpg';
   WORLDS.filter(w => w.ready && w.id <= store.world + 1).forEach(w => { new Image().src = w.img; });   // så att bytet av karta går direkt
 
   fillIfDone(store.world);       // sparat innan provet blev låst

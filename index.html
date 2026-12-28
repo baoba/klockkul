@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="Klockkul">
 <meta name="theme-color" content="#DCF0FF">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-512.png">
+<link rel="apple-touch-icon" href="ikoner/apple-touch-icon.png">
+<link rel="icon" href="ikoner/icon-512.png">
 <title>Klockkul</title>
-<link rel="stylesheet" href="style.css?v=75">
+<link rel="stylesheet" href="style.css?v=81">
 </head>
 <body>
 
@@ -29,8 +29,11 @@
       Garderob
     </button>
     <div class="star-badge game-btn gold"><span class="coin"></span><span class="star-count" data-stars>0</span><span class="kp">KP</span></div>
+    <button class="game-btn purple" id="worldsBtn">
+      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20ZM9 4v13.5M15 6.5V20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Världar
+    </button>
   </header>
-  <nav class="world-row" id="worldRow" aria-label="Världar"></nav>
 
   <div class="map-area">
     <img id="mapImg" class="map-img" alt="">
@@ -46,7 +49,7 @@
   </div>
 
   <div class="tank-dock">
-    <button class="fuel" id="tankGauge" aria-label="Bensintank"><div class="fuel-tube"><div class="fuel-fill"></div></div><div class="fuel-coin"><img class="fuel-icon" src="mascot/jetpack.png" alt=""></div></button>
+    <button class="fuel" id="tankGauge" aria-label="Bensintank"><div class="fuel-tube"><div class="fuel-fill"></div></div><div class="fuel-coin"><img class="fuel-icon" src="ikoner/jetpack.png" alt=""></div></button>
     <div class="tank-tip hidden" id="tankTip" role="status"><b>Bensintank</b><p id="tankTipText"></p></div>
     <button id="flyBtn" class="big-btn next hidden">Flyg!</button>
     <div class="miso-says">
@@ -113,6 +116,22 @@
 </section>
 
 <!-- GARDEROB -->
+<!-- VÄRLDSKARTAN: hoppa mellan upplåsta världar -->
+<section id="worlds" class="screen">
+  <div class="wm-scroll" id="wmScroll">
+    <div class="wm" id="wm">
+      <img src="kartor/varldskartan.jpg" alt="">
+      <div id="wmPlaces"></div>
+    </div>
+  </div>
+  <header class="wm-head">
+    <button class="round-btn" id="worldsHomeBtn" aria-label="Tillbaka till kartan">
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div><h1>Världskartan</h1><p id="wmText" aria-live="polite"></p></div>
+  </header>
+</section>
+
 <section id="wardrobe" class="screen">
   <div class="topbar">
     <button class="round-btn" id="wardrobeHomeBtn" aria-label="Till kartan">
@@ -206,7 +225,7 @@
     <p class="end-stars"><span class="coin"></span> <span id="endStars"></span></p>
     <div class="end-tank hidden" id="endTank">
       <p id="endTankText"></p>
-      <div class="fuel" id="endTankGauge"><div class="fuel-tube"><div class="fuel-fill"></div></div><div class="fuel-coin"><img class="fuel-icon" src="mascot/jetpack.png" alt=""></div></div>
+      <div class="fuel" id="endTankGauge"><div class="fuel-tube"><div class="fuel-fill"></div></div><div class="fuel-coin"><img class="fuel-icon" src="ikoner/jetpack.png" alt=""></div></div>
     </div>
     <div class="end-btns">
       <button id="againBtn" class="big-btn">Spela igen</button>
@@ -241,9 +260,9 @@
   </div>
 </div>
 
-<script src="dela.js?v=75"></script>
-<script src="garderob.js?v=75"></script>
-<script src="varldar.js?v=75"></script>
-<script src="app.js?v=75"></script>
+<script src="dela.js?v=81"></script>
+<script src="garderob.js?v=81"></script>
+<script src="varldar.js?v=81"></script>
+<script src="app.js?v=81"></script>
 </body>
 </html>

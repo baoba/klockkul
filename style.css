@@ -358,7 +358,14 @@ body * { text-shadow:none !important; }
 /* ============ Kattpengar (KP) ============ */
 .coin {   /* följer textens storlek */
   display:inline-block; width:1.15em; height:1.15em; vertical-align:-.22em; flex:none;
-  background:url("mascot/mynt.png") center/contain no-repeat;
+  background:url("ikoner/mynt.png") center/contain no-repeat;
+}
+.star {   /* guldstjärnan, följer textens storlek precis som de andra medaljerna */
+  display:inline-block; width:1.2em; height:1.2em; vertical-align:-.25em; background:url("ikoner/star.png") center/contain no-repeat;
+}
+.node-medal .star {   /* mörk kant, så att den syns även på guldkartan */
+  width:1.55em; height:1.55em; margin:-.25em -.25em 0 0;
+  filter:drop-shadow(.25cqw 0 #12304A) drop-shadow(-.25cqw 0 #12304A) drop-shadow(0 .25cqw #12304A) drop-shadow(0 -.25cqw #12304A);
 }
 .kp { font-size:.72em; }
 .dot.s3, .dot.s2, .dot.s1 { color:#7A4A00; font-weight:900; }   /* siffran = så många KP uppgiften gav */
@@ -491,13 +498,6 @@ body * { text-shadow:none !important; }
 .map-title p { margin:0; font-size:20px; font-weight:800; }
 .map-title h1 { font-size:44px; font-weight:900; line-height:1.05; color:var(--w-dark); }
 
-.world-row { display:flex; gap:10px; }
-.world-chip {
-  width:52px; height:52px; padding:0; border-radius:50%; display:grid; place-items:center; flex:none;
-  background:var(--chip); color:#fff; font-size:24px; font-weight:900; border:4px solid transparent;
-}
-.world-chip.active { border-color:var(--ink); }
-.world-chip.locked { opacity:.45; }
 .ico { width:1em; height:1em; display:block; }
 
 /* Kartan är kvadratisk. Måtten på banorna följer kartans bredd (cqw). */
@@ -505,7 +505,7 @@ body * { text-shadow:none !important; }
 .map-area { position:relative; aspect-ratio:1; flex:none; container-type:inline-size; }
 /* Bilden är 1,8 gånger så bred som kartan: den extra delen till vänster når ut till skärmens kant */
 .map-img { position:absolute; top:0; right:0; width:180%; height:100%; max-width:none; display:block; }
-.map-head, .world-row, .tank-dock { position:relative; z-index:1; }
+.map-head, .tank-dock { position:relative; z-index:1; }
 .node, .map-pin { position:absolute; }
 .node { width:8.6cqw; height:8.6cqw; margin:-4.3cqw 0 0 -4.3cqw; padding:0; display:block; }
 .node-disc {
@@ -527,6 +527,7 @@ body * { text-shadow:none !important; }
 .map-pin .pin-body { fill:#FFC928; stroke:#D98A06; stroke-width:0; }
 .map-pin .pin-rim { fill:none; stroke:#FFE99A; stroke-width:3; }
 .pin-face { position:absolute; left:28.5%; top:28.5%; width:43%; height:43%; border-radius:50%; background:#FFF6D6 no-repeat; border:.3cqw solid #12304A; }
+.map-pin.walking { animation:none; z-index:2; }
 @keyframes pin-bob { 50% { transform:translate(calc(var(--dx) * 1.3cqw), calc(var(--dy) * 1.3cqw)); } }
 
 /* Tanken: stående mätare med pratrutan bredvid */
@@ -596,12 +597,11 @@ body * { text-shadow:none !important; }
 #map { overflow:hidden; }
 /* Liggande: kartan fyller höjden till höger, resten i en kolumn till vänster */
 @media (orientation:landscape) {
-  .map-head, .world-row, .tank-dock { width:min(352px, 100vw - 100vh + 40px); min-width:270px; }
+  .map-head, .tank-dock { width:min(352px, 100vw - 100vh + 40px); min-width:270px; }
   .map-head { flex-wrap:wrap; gap:12px; }
   .map-title { flex:1 0 100%; }
   .map-title h1 { font-size:40px; }
   .map-head .game-btn { width:calc(50% - 6px); }
-  .world-row { flex-wrap:wrap; margin-top:8px; }
   .map-area { position:absolute; right:0; top:0; height:100%; }
   .tank-dock { flex:1; min-height:0; gap:14px; padding:10px 0 10px; }
   .tank-dock .fuel { height:auto; align-self:stretch; }
@@ -613,13 +613,41 @@ body * { text-shadow:none !important; }
 }
 /* Stående: kartan fyller alltid hela bredden, mitt emellan knapparna och tanken */
 @media (orientation:portrait) {
-  .map-head { gap:8px; }
-  .map-title h1 { font-size:27px; }
-  .map-head .game-btn { width:148px; }
+  .map-head { flex-wrap:wrap; gap:10px; }
+  .map-title { flex:1 0 100%; }
+  .map-title h1 { font-size:34px; }
+  .map-head .game-btn { flex:1 1 0; }
   .map-area { position:absolute; left:0; width:100%; top:calc(50% + 10px); transform:translateY(-50%); }
   .map-img { -webkit-mask-image:linear-gradient(transparent, #000 7%, #000 93%, transparent); mask-image:linear-gradient(transparent, #000 7%, #000 93%, transparent); }
   .tank-dock { padding-bottom:10px; }
 }
+
+/* ============ Världskartan ============ */
+#worlds { padding:0; overflow:hidden; background:linear-gradient(#1A1C40 0 30%, #17597F); }
+.wm-scroll { position:absolute; inset:0; overflow:auto hidden; display:flex; align-items:flex-end; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+.wm-scroll::-webkit-scrollbar { display:none; }
+.wm { position:relative; flex:none; aspect-ratio:16 / 9; height:100%; container-type:inline-size; }
+.wm img { display:block; width:100%; height:100%; }
+/* Liggande: hela kartan syns, bara 7 % av havet på varje sida hamnar utanför. Himlen tonar ut uppåt. */
+@media (orientation:landscape) {
+  .wm-scroll { overflow:hidden; justify-content:center; }
+  .wm { height:max(56.25vw, min(100%, 65.4vw)); }
+  .wm > img { -webkit-mask-image:linear-gradient(transparent, #000 9%); mask-image:linear-gradient(transparent, #000 9%); }
+}
+.wm-head {
+  position:absolute; z-index:3; left:max(24px, env(safe-area-inset-left)); top:max(20px, env(safe-area-inset-top));
+  display:flex; align-items:center; gap:16px; max-width:min(540px, 100% - 48px); color:#fff; pointer-events:none;
+}
+.wm-head .round-btn { pointer-events:auto; flex:none; }
+.wm-head h1 { font-size:34px; font-weight:900; line-height:1.1; }
+.wm-head p { margin:2px 0 0; font-size:19px; font-weight:700; line-height:1.25; text-wrap:balance; text-shadow:0 1px 4px #0B1030; }
+.wm-place { position:absolute; transform:translate(-50%, -50%); padding:0; display:flex; align-items:flex-end; justify-content:center; }
+.wm-place.locked::before { content:""; position:absolute; inset:-8%; border-radius:50%; background:radial-gradient(closest-side, #0B1030C4 45%, #0B103000); }
+.wm-name { display:flex; align-items:center; gap:6px; margin-bottom:8%; padding:6px 16px; white-space:nowrap; font-size:clamp(16px, 1.5cqw, 24px); font-weight:900; }
+.wm-place.locked .wm-name { --face:#6E7890; margin-bottom:28%; }
+.wm-place.nope .wm-name { animation:nope .4s; }
+@keyframes nope { 25%, 75% { transform:translateX(-7px); } 50% { transform:translateX(7px); } }
+.wm .map-pin { width:11cqw; height:11cqw; margin:-5.5cqw 0 0 -5.5cqw; z-index:2; }
 
 /* ============ Välj rätt svar ============ */
 .choice-bar { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:6px 0; }
@@ -689,15 +717,15 @@ body * { text-shadow:none !important; }
    Ny sorts knapp: lägg till den i listorna och ge den --face (ytan).
    --pb = knappens vanliga luft nertill, --r = rundning
    ===================================================================== */
-:where(.game-btn, .big-btn, .round-btn, .pill-btn, .piece-btn, .choice-btn, .check-btn, .world-chip, .node-disc, .level, .mode, .outfit) { position:relative; }
-.game-btn, .big-btn, .round-btn, .pill-btn, .piece-btn, .choice-btn, .check-btn, .world-chip, .node-disc, .level, .mode, .outfit {
+:where(.game-btn, .big-btn, .round-btn, .pill-btn, .piece-btn, .choice-btn, .check-btn, .wm-name, .node-disc, .level, .mode, .outfit) { position:relative; }
+.game-btn, .big-btn, .round-btn, .pill-btn, .piece-btn, .choice-btn, .check-btn, .wm-name, .node-disc, .level, .mode, .outfit {
   --out:#12304A; --lip:7px; --line-w:3px; --r:999px; --pb:0px; --shine:#ffffff38; --rim:#ffffff73;
   isolation:isolate; border:var(--line-w) solid var(--out) !important; border-radius:var(--r); box-shadow:none !important;
   padding-bottom:calc(var(--pb) + var(--lip)) !important;
   background-color:var(--face) !important; background-image:linear-gradient(#00102855, #00102855) !important;   /* underkanten = ytan fast mörkare */
 }
 .game-btn::before, .big-btn::before, .round-btn::before, .pill-btn::before, .piece-btn::before, .choice-btn::before, .check-btn::before,
-.world-chip::before, .node-disc::before, .level::before, .mode::before, .outfit::before {
+.wm-name::before, .node-disc::before, .level::before, .mode::before, .outfit::before {
   content:""; position:absolute; z-index:-1; inset:0 0 var(--lip); border-radius:calc(var(--r) - var(--line-w));
   background:
     linear-gradient(105deg, #fff0 24%, var(--shine) 24% 44%, #fff0 44% 50%, var(--shine) 50% 56%, #fff0 56%),
@@ -706,7 +734,7 @@ body * { text-shadow:none !important; }
 }
 
 /* Vit text med mörk kant på färgade knappar */
-.game-btn, .big-btn, .pill-btn, .world-chip, .node-disc, .level-num, .level-name {
+.game-btn, .big-btn, .pill-btn, .wm-name, .node-disc, .level-num, .level-name {
   color:#FFFDF2; -webkit-text-stroke:3.5px var(--out); paint-order:stroke fill;
 }
 .big-btn { -webkit-text-stroke-width:5px; padding-top:0 !important; }
@@ -715,11 +743,12 @@ body * { text-shadow:none !important; }
 .game-btn.green, .big-btn, .check-btn { --face:#1FB573; }
 .game-btn.blue, .big-btn.next, .check-btn.next, .round-btn { --face:#2E9BFF; }
 .game-btn.gold { --face:#FBAE1C; }
+.game-btn.purple { --face:#8B45E8; }
 .pill-btn { --face:#8E95A3; }
 .pill-btn.on { --face:#8B45E8; }
 .round-btn { color:#FFFDF2; }
 #levelCloseBtn, .undo-btn { --face:#E5414F; }
-.world-chip { --face:var(--chip); }
+.wm-name { --face:var(--chip); }
 .node-disc { --face:var(--w-node); }
 
 /* Vita knappar och kort */
@@ -742,14 +771,13 @@ body * { text-shadow:none !important; }
 .outfit { --r:28px; --pb:14px; }
 .check-btn { --lip:10px; --line-w:4px; }
 .win-card .big-btn, .welcome-card .big-btn { --lip:10px; --line-w:4px; }
-.world-chip { --lip:5px; -webkit-text-stroke-width:3px; }
-.world-chip.active { outline:4px solid #fff; }
+.wm-name { --lip:5px; --pb:6px; }
 .node-disc { --lip:.9cqw; --line-w:.35cqw; -webkit-text-stroke-width:.55cqw; }
 .node.exam .node-disc { --r:2.6cqw; }
 
 /* Tryck: knappen sjunker ner */
 .game-btn:active, .big-btn:active, .round-btn:active, .pill-btn:active, .piece-btn:active, .choice-btn:active, .check-btn:active,
-.world-chip:active, .node:active .node-disc, .level:active, .mode:active, .outfit:active { --lip:3px; transform:translateY(4px) !important; }
+.wm-place:active .wm-name, .node:active .node-disc, .level:active, .mode:active, .outfit:active { --lip:3px; transform:translateY(4px) !important; }
 .node:active .node-disc { --lip:.3cqw; }
 div.game-btn:active { --lip:7px; transform:none !important; }      /* Kattpengarna är ingen knapp */
 
@@ -758,7 +786,7 @@ div.game-btn:active { --lip:7px; transform:none !important; }      /* Kattpengar
   flex:none; height:62px; padding:0 8px; display:flex; align-items:center; justify-content:center; gap:7px; white-space:nowrap;
   font-size:20px; font-weight:900; font-variant-numeric:tabular-nums;
 }
-.map-head .game-btn svg, .node-disc svg, .round-btn svg, .check-btn svg, .world-chip svg { overflow:visible; filter:drop-shadow(1.2px 0 var(--out)) drop-shadow(-1.2px 0 var(--out)) drop-shadow(0 1.2px var(--out)) drop-shadow(0 -1.2px var(--out)); }
+.map-head .game-btn svg, .node-disc svg, .round-btn svg, .check-btn svg, .wm-name svg { overflow:visible; filter:drop-shadow(1.2px 0 var(--out)) drop-shadow(-1.2px 0 var(--out)) drop-shadow(0 1.2px var(--out)) drop-shadow(0 -1.2px var(--out)); }
 .node.locked .node-disc svg { filter:none; }
 .map-head .game-btn svg { width:25px; height:25px; flex:none; }
 .map-head .game-btn .coin { width:32px; height:32px; }

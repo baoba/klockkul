@@ -4,7 +4,7 @@
    MISOS GARDEROB – lås upp, köp och ta på utstyrslar
    Själva listan (namn, pris, krav) finns i OUTFITS i app.js.
 
-   Lås upp: silver eller guld på ett visst antal banor i världen den hör till.
+   Lås upp: silver eller guldstjärna på ett visst antal banor i världen den hör till.
    Köpa:    kostar Kattpengar (KP). store.stars är allt man tjänat, store.spent det man handlat för.
    ===================================================================== */
 
@@ -37,10 +37,10 @@ function openWardrobe() {
 const newOutfits = () => OUTFITS.filter(o => !isOwned(o) && isUnlocked(o) && !store.seen.includes(o.id));
 
 // Popupen på kartan när en dräkt har låsts upp. Visas en gång per dräkt (store.told), pricken på Garderob sitter kvar.
-// Den väntar om en annan popup är framme eller på väg.
+// Den väntar om en annan popup är framme eller på väg, och tills pilen har vandrat klart.
 function showOutfitNews() {
   const news = newOutfits().filter(o => !store.told.includes(o.id));
-  if (!news.length || store.world > store.landed || !$('#welcomePopup').classList.contains('hidden')) return;
+  if (pinWalking || !news.length || store.world > store.landed || !$('#welcomePopup').classList.contains('hidden')) return;
   news.forEach(o => store.told.push(o.id));
   save();
   $('#outfitImg').src = news[0].images.normal;
@@ -91,7 +91,7 @@ function tapOutfit(o) {
   } else if (!isUnlocked(o)) {
     const left = o.levels - silversInWorld(o.world), place = worldById(o.world).name;
     wardrobeSay(o.world > store.world ? `Den är hemlig! Den finns i ${place}.`
-      : `Den är hemlig! Ta silver eller guld på ${left} ${left === 1 ? 'bana' : 'banor'} till i ${place} så låser du upp den.`);
+      : `Den är hemlig! Ta silver eller guldstjärna på ${left} ${left === 1 ? 'bana' : 'banor'} till i ${place} så låser du upp den.`);
   } else if (starBalance() < o.price) {
     const left = o.price - starBalance();
     wardrobeSay(`Du behöver ${left} ${left === 1 ? 'Kattpeng' : 'Kattpengar'} till. Öva på klockan så får du fler!`);

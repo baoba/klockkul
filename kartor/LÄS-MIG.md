@@ -12,6 +12,7 @@ Lägg originalbilderna i `original/`. Claude gör mindre kopior till appen, som 
 | 6 | `lavaträsket.jpeg` |
 | 7 | `blomöarna.jpeg` |
 | 8 | `stjärnvärlden.jpeg` |
+| Världskartan (alla världar, 16:9) | `world.jpeg`, blir `varldskartan.jpg` |
 
 ## Format
 

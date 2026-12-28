@@ -6,12 +6,12 @@
    Varje värld har sex banor med sex uppgifter. De öppnas i tur och ordning.
    Den sista är ett prov.
 
-   Kattpengar: 3/2/1 per uppgift. En bana som redan har guld ger 1 per rätt svar.
+   Kattpengar: 3/2/1 per uppgift. En bana som redan har guldstjärna ger 1 per rätt svar.
    Tanken:     varje KP man tjänar i världen fyller också tanken. Pengarna finns kvar till kläder.
                Den stannar vid TANK_WAIT tills alla sex banor är klara. Då blir den full,
                och en popup säger att det är dags att flyga till nästa värld.
 
-   Ny värld: fyll i levels och kartan (img, sky, plates) och sätt ready: true.
+   Ny värld: fyll i levels och kartan (img, sky, plates, trails = stigen mellan banorna, i % av kartan) och sätt ready: true.
    ===================================================================== */
 
 const WORLD_ROUND = 6;            // uppgifter per bana
@@ -67,6 +67,13 @@ const WORLDS = [
     img: 'kartor/klippkullarna.jpg', ink: '#FFFFFF',
     sky: ['#3A8AAB', '#4594B4', '#4B9BBA', '#4A8CA8', '#4A92B0'],
     plates: [[22.3, 63.3], [74.5, 68.3], [50, 49.5], [33.5, 38], [29.5, 20.3], [70, 20.8]],
+    trails: [
+      [[24, 70], [28, 76], [35, 80], [44, 81], [52, 79.5], [57, 75], [63, 71]],
+      [[76, 62], [73, 58.5], [67, 56.5], [60, 54.5], [55, 52]],
+      [[46, 46], [43, 42], [39, 40]],
+      [[26, 38], [20.5, 35], [20.5, 29], [23, 24]],
+      [[38, 19.3], [44, 20], [49, 22.8], [54, 23], [60, 20.3]],
+    ],
     levels: [
       { name: 'Hel och halv',    ex: 'en halvtimme',          tasks: [T.fill(60, 30), T.amount(60, 30)] },
       { name: 'En kvart',        ex: 'en kvart',              tasks: [T.fill(15), T.amount(15), T.fill(15, 30, 60), T.amount(15, 30, 60)] },
@@ -83,6 +90,13 @@ const WORLDS = [
     img: 'kartor/molntopparna.jpg', ink: '#003156',
     sky: ['#F3AEC1', '#EFC0D1', '#C9C8DA', '#BCD8E7', '#DBBDCB'],
     plates: [[30.7, 89.3], [74.7, 70.2], [35.6, 55], [66, 42.5], [50, 22.2], [50, 12.2]],
+    trails: [
+      [[37, 86], [43, 83.3], [50, 82.7], [56, 82.7], [64, 82.7], [71, 81], [75.5, 77]],
+      [[69.5, 67], [67.5, 62], [64, 57.5], [57, 55.8], [48, 54.6], [43, 53.8]],
+      [[41, 54], [47, 52.4], [52, 51], [57.5, 49], [62, 46.5]],
+      [[60, 41], [54.5, 40], [50, 39], [50, 33], [50, 28]],
+      [[50, 17.5]],
+    ],
     levels: [
       { name: 'Hela timmar',     ex: 'klockan tre',           tasks: [T.set(0)] },
       { name: 'Läs hela timmar', ex: 'vad är klockan?',       tasks: [T.read(0)] },
@@ -99,6 +113,13 @@ const WORLDS = [
     img: 'kartor/glitterfallen.jpg', ink: '#FFFFFF',
     sky: ['#21190C', '#2B1F0C', '#37260D', '#2B1F0D', '#22190D'],
     plates: [[50, 83.3], [39, 66.8], [28.7, 41.2], [50, 49.8], [65, 27.8], [50, 14.8]],
+    trails: [
+      [[55, 80.5], [58, 77.5], [61.5, 73.5], [60, 69.5], [54, 67.8], [47, 67.3]],
+      [[34, 65.5], [30, 62.5], [25.5, 58.5], [28, 55], [32.5, 52], [36, 48.5], [35, 44.5]],
+      [[35, 44.5], [38, 48], [43, 49.5]],
+      [[55, 47], [59.5, 44.5], [64, 43.5], [69, 41.5], [72.5, 39.5], [74.5, 37], [72, 33.5], [69, 31]],
+      [[62, 25], [58.5, 22], [55.5, 18.5]],
+    ],
     levels: [
       { name: 'Kvart över',      ex: 'kvart över tre',        tasks: [T.set(15)] },
       { name: 'Läs kvart över',  ex: 'vad är klockan?',       tasks: [T.read(15)] },
@@ -115,6 +136,13 @@ const WORLDS = [
     img: 'kartor/soloknen.jpg', ink: '#003156',
     sky: ['#EDE2CE', '#EEE4D0', '#EDE2CC', '#E8DCC5', '#DFD1B8'],
     plates: [[24.8, 87.2], [43.1, 59.4], [67.1, 48.6], [34.7, 32.8], [69.5, 25.8], [50.5, 14.4]],
+    trails: [
+      [[31, 84], [36, 81.5], [38.5, 77.5], [34.5, 73], [31.5, 68.5], [33.5, 64], [37.5, 61.5]],
+      [[50, 58], [54, 56.5], [58, 54], [62, 51.5]],
+      [[66.5, 45], [63, 42.5], [55, 42.8], [48, 42.3], [43, 40.5], [40.5, 37]],
+      [[39, 30.8], [46, 29.3], [54, 30], [61, 30], [65.5, 28]],
+      [[65, 23.5], [61.5, 20], [58, 17.5]],
+    ],
     levels: [
       { name: 'Digitala timmar', ex: '03:00', tasks: [T.setDigi(0)] },
       { name: 'Digitala halvtimmar', ex: '02:30', tasks: [T.setDigi(30)] },
@@ -131,6 +159,13 @@ const WORLDS = [
     img: 'kartor/svampgruvorna.jpg', ink: '#FFFFFF',
     sky: ['#17191C', '#292A32', '#363738', '#343436', '#17191B'],
     plates: [[23.1, 87.4], [49.3, 76.9], [25.5, 60.9], [50, 49.1], [78, 30.1], [49.8, 18.4]],
+    trails: [
+      [[29.5, 86], [33, 83], [37, 80.5], [43, 79.5]],
+      [[43.5, 74.5], [40, 71], [36.5, 66.5], [32, 63]],
+      [[31, 60], [35, 56], [39, 52.5], [44, 50.5]],
+      [[55, 47.5], [59, 45.5], [64, 43.5], [68, 41.5], [70.5, 38], [73, 34]],
+      [[73, 27.5], [69.5, 24.5], [63, 24], [57, 25.5], [51.5, 24]],
+    ],
     levels: [
       { name: 'Fem minuter', ex: 'fem minuter över tre', tasks: [T.set(5), T.set(55)] },
       { name: 'Tio minuter', ex: 'tio minuter i fyra', tasks: [T.set(10), T.set(50)] },
@@ -147,6 +182,13 @@ const WORLDS = [
     img: 'kartor/lavatrasket.jpg', ink: '#FFFFFF',
     sky: ['#393630', '#38352F', '#373430', '#363431', '#353330'],
     plates: [[61.2, 73], [22.4, 63.4], [50, 49.7], [33.5, 37.9], [73.6, 29.1], [49.9, 10.3]],
+    trails: [
+      [[54, 69], [48, 67.5], [42, 68.8], [35, 70], [28.5, 69], [25, 67]],
+      [[28, 61], [32, 58.5], [36, 56], [41, 53.5], [45, 52]],
+      [[46, 46.5], [41.5, 43.5], [37.5, 41]],
+      [[39, 35], [44, 32], [50, 30], [57, 29], [63, 30], [68, 30]],
+      [[69, 25.5], [65, 22.5], [58, 21.5], [51, 20], [50, 16]],
+    ],
     levels: [
       { name: 'Fem minuter i halv', ex: 'fem minuter i halv tre', tasks: [T.set(25)] },
       { name: 'Läs fem minuter i halv', ex: 'vad är klockan?', tasks: [T.read(25)] },
@@ -163,6 +205,13 @@ const WORLDS = [
     img: 'kartor/blomoarna.jpg', ink: '#FFFFFF',
     sky: ['#2D719B', '#357EA6', '#387EA6', '#3B84A6', '#3C7C9F'],
     plates: [[23.1, 80.4], [51.7, 69.2], [33.7, 49.9], [68.6, 49.3], [78.4, 30.4], [50.1, 19.2]],
+    trails: [
+      [[30, 79], [35, 77], [39, 75], [45, 72.5]],
+      [[48, 66], [45, 62.5], [41, 58.5], [37.5, 55.5]],
+      [[43, 50], [47, 49.2], [51.5, 48.7], [56.5, 49.5], [62, 49.5]],
+      [[71.5, 44], [74, 40], [76, 36]],
+      [[72, 28], [68, 26.2], [63.5, 24], [57.5, 22.5]],
+    ],
     levels: [
       { name: 'Efter tolv på dagen', ex: '15:00', tasks: [T.setLate(0)] },
       { name: 'Halvtimmar efter tolv', ex: '14:30', tasks: [T.setLate(30)] },
@@ -180,6 +229,13 @@ const WORLDS = [
     img: 'kartor/stjarnvarlden.jpg', ink: '#FFFFFF',
     sky: ['#17162C', '#262244', '#232247', '#221D3F', '#16172D'],
     plates: [[23.1, 80.5], [51.7, 69.3], [33.7, 50], [68.5, 49.4], [78.3, 30.5], [50, 19.3]],
+    trails: [
+      [[31, 78.5], [35, 76], [40, 74.3], [44, 73.8]],
+      [[47, 65], [45, 61], [42, 58], [38, 56.5]],
+      [[43, 50.5], [50, 49], [55, 49], [60, 50]],
+      [[71, 44], [72.5, 40], [75, 37]],
+      [[70, 28], [66, 25.5], [60, 24.5], [55, 22]],
+    ],
     levels: [
       { name: 'En timme senare', ex: 'vad är klockan om en timme?', tasks: [T.later(60), T.later(30)] },
       { name: 'En kvart senare', ex: 'vad är klockan om en kvart?', tasks: [T.later(15), T.later(15, 30, 45)] },
@@ -195,7 +251,7 @@ const worldById = id => WORLDS[id - 1];
 /* ---------- Vad man har klarat ---------- */
 const worldBest = (w, l) => store.best[`w${w}-${l}`];
 const levelOpen = (w, l) => w <= store.world && (l === 1 || worldBest(w, l) !== undefined || worldBest(w, l - 1) !== undefined);
-const hasGold = (w, l) => worldBest(w, l) !== undefined && medalFor(worldBest(w, l), WORLD_ROUND * 3).name === 'Guld';
+const hasGold = (w, l) => worldBest(w, l) !== undefined && medalFor(worldBest(w, l), WORLD_ROUND * 3).name === 'Guldstjärna';
 const hasSilver = (w, l) => worldBest(w, l) !== undefined && medalFor(worldBest(w, l), WORLD_ROUND * 3).name !== 'Brons';
 const silversInWorld = w => [1, 2, 3, 4, 5, 6].filter(l => hasSilver(w, l)).length;
 const fuelIn = w => store.fuel[w] || 0;
@@ -206,7 +262,7 @@ const isMaster = () => store.world === WORLDS.length && tankFull(WORLDS.length);
 function addFuel(w, kp) { store.fuel[w] = Math.max(fuelIn(w), Math.min(TANK_WAIT, fuelIn(w) + kp)); }
 function fillIfDone(w) { if (worldDone(w)) store.fuel[w] = TANK; }
 
-// Banan Miso står på: nästa ospelade, annars den första utan guld
+// Banan Miso står på: nästa ospelade, annars den första utan guldstjärna
 function currentLevel(w) {
   const all = [1, 2, 3, 4, 5, 6];
   return all.find(l => levelOpen(w, l) && worldBest(w, l) === undefined) || all.find(l => !hasGold(w, l)) || EXAM;
@@ -412,23 +468,86 @@ const place = (e, [x, y]) => { e.style.left = x + '%'; e.style.top = y + '%'; };
    om den annars skulle täcka en annan bana, knapparna till vänster eller hamna utanför kartan. */
 const PIN_AWAY = 15.5, PIN_ROOM = 11;      // avstånd till banan och till andra banor (% av kartan)
 const PIN_SIDES = [{ x: 0, y: -1, turn: 0 }, { x: -1, y: 0, turn: -90 }, { x: 1, y: 0, turn: 90 }];
-function placePin(plates, level) {
-  const [nx, ny] = plates[level - 1], pin = $('#mapPin');
+function pinSide(plates, level) {
+  const [nx, ny] = plates[level - 1];
   const spot = s => [nx + s.x * PIN_AWAY, ny + s.y * PIN_AWAY];
   const free = s => {
     const [x, y] = spot(s);
     return y > 8 && x > 17 && x < 92 && plates.every(([a, b], i) => i === level - 1 || Math.hypot(a - x, b - y) > PIN_ROOM);
   };
-  const side = PIN_SIDES.find(free) || PIN_SIDES[0];
-  place(pin, spot(side));
-  pin.style.setProperty('--turn', side.turn + 'deg');
-  pin.style.setProperty('--dx', side.x);
-  pin.style.setProperty('--dy', side.y);
+  return PIN_SIDES.find(free) || PIN_SIDES[0];
+}
 
+// Ställer pilen så att spetsen pekar på punkten. turn = vridning i grader (0 = pilen står ovanför).
+function setPin([x, y], turn, away) {
+  const pin = $('#mapPin'), a = turn * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a);
+  place(pin, [x + dx * away, y + dy * away]);
+  pin.style.setProperty('--turn', turn + 'deg');
+  pin.style.setProperty('--dx', dx);
+  pin.style.setProperty('--dy', dy);
+}
+
+function pinFace() {
   const { images, face: [cx, cy, size] } = wornOutfit(), f = $('#pinFace').style;   // bilderna är 460 × 560
   f.backgroundImage = `url("${images.normal}")`;
   f.backgroundSize = `${460 / size * 100}% auto`;
   f.backgroundPosition = `${(cx - size / 2) / (460 - size) * 100}% ${(cy - size / 2) / (560 - size) * 100}%`;
+}
+
+/* Pilen vandrar längs stigen när nästa bana har öppnats, annars står den bara på plats. */
+const PIN_WALK = 10.5;                     // avstånd till stigen under vandringen (% av kartan)
+const PIN_SPEED = 20;                      // % av kartan per sekund
+const pinAt = {};                          // banan pilen senast stod vid, per värld
+let pinWalk = 0;                           // numret på den senaste vandringen (en ny avbryter den gamla)
+let pinWalking = false;
+
+function movePin(w, here) {
+  const { plates, trails } = worldById(w), from = pinAt[w], end = pinSide(plates, here), pin = $('#mapPin');
+  const arrive = () => {
+    pinWalking = false;
+    pin.classList.remove('walking');
+    setPin(plates[here - 1], end.turn, PIN_AWAY);
+    $('#mapNodes').children[here - 1].classList.add('here');
+  };
+  const id = ++pinWalk;
+  pinAt[w] = here;
+  pinFace();
+  if (!from || from >= here || matchMedia('(prefers-reduced-motion: reduce)').matches) return arrive();
+
+  // Stigen som en mjuk kurva genom punkterna (Catmull-Rom)
+  const p = [plates[from - 1]];
+  for (let l = from; l < here; l++) p.push(...trails[l - 1], plates[l]);
+  let d = `M${p[0]}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
+    d += `C${b[0] + (c[0] - a[0]) / 6} ${b[1] + (c[1] - a[1]) / 6} ${c[0] - (e[0] - b[0]) / 6} ${c[1] - (e[1] - b[1]) / 6} ${c}`;
+  }
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', d);
+  const length = path.getTotalLength(), start = pinSide(plates, from).turn;
+  const time = Math.min(4500, Math.max(1300, length / PIN_SPEED * 1000)), wait = 500;      // en kort paus först, så att man hinner se kartan
+  const ease = t => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
+  let t0 = null;
+  pinWalking = true;
+  pin.classList.add('walking');
+  setPin(p[0], start, PIN_AWAY);
+  const step = now => {
+    if (id !== pinWalk) return;
+    if (t0 === null) t0 = now;
+    const t = Math.min(1, Math.max(0, (now - t0 - wait) / time)), pos = path.getPointAtLength(length * ease(t));
+    if (t === 1) {
+      arrive();
+      if ($('#map').classList.contains('active') && $('#levelCard').classList.contains('hidden')) showOutfitNews();
+      return;
+    }
+    // Reser sig upp i början och ställer sig till rätta i slutet, med små skutt på vägen
+    const out = ease(Math.min(1, t / .2)), into = ease(Math.max(0, (t - .8) / .2));
+    const turn = start * (1 - out) + end.turn * into, near = Math.min(out, 1 - into);
+    const hop = Math.abs(Math.sin(t * time / 1000 * Math.PI * 2.2)) * 1.3 * near;
+    setPin([pos.x, pos.y - hop], turn, PIN_AWAY + (PIN_WALK - PIN_AWAY) * near);
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 function renderMap(message) {
@@ -437,19 +556,6 @@ function renderMap(message) {
   $('#wardrobeBtn').classList.toggle('news', newOutfits().length > 0);
   $('#worldLabel').textContent = `Värld ${w}`;
   $('#worldName').textContent = W.name;
-
-  const row = $('#worldRow');
-  row.innerHTML = '';
-  WORLDS.forEach(x => {
-    const open = x.id <= store.world, b = document.createElement('button');
-    b.className = 'world-chip' + (open ? '' : ' locked') + (x.id === w ? ' active' : '');
-    b.style.setProperty('--chip', x.node);
-    b.setAttribute('aria-label', `Värld ${x.id}, ${x.name}${open ? '' : ', låst'}`);
-    b.innerHTML = open ? x.id : LOCK;
-    b.onclick = () => open ? openMap(x.id)
-      : mapSay(x.id === store.world + 1 ? `Klara alla banor så flyger vi till ${x.name}!` : `${x.name} ligger längre bort. Vi tar en värld i taget!`);
-    row.appendChild(b);
-  });
 
   $('#map').style.setProperty('--sky', `linear-gradient(${W.sky.join(', ')})`);
   $('#map').style.setProperty('--sky-ink', W.ink);
@@ -460,7 +566,7 @@ function renderMap(message) {
   W.levels.forEach((L, i) => {
     const l = i + 1, open = levelOpen(w, l), best = worldBest(w, l), exam = l === EXAM;
     const b = document.createElement('button');
-    b.className = 'node' + (open ? '' : ' locked') + (exam ? ' exam' : '') + (l === here ? ' here' : '');
+    b.className = 'node' + (open ? '' : ' locked') + (exam ? ' exam' : '');
     b.innerHTML = `<span class="node-disc">${!open ? LOCK : exam ? FLAG : l}</span>
       ${best !== undefined ? `<span class="node-medal">${medalFor(best, WORLD_ROUND * 3).emoji}</span>` : ''}`;
     b.setAttribute('aria-label', `${exam ? 'Provet' : `Bana ${l}, ${L.name}`}${open ? '' : ', låst'}`);
@@ -469,7 +575,7 @@ function renderMap(message) {
     nodes.appendChild(b);
   });
 
-  placePin(W.plates, here);
+  movePin(w, here);
   renderTank(message);
 }
 
@@ -497,12 +603,54 @@ function renderTank(message) {
   $('#flyBtn').classList.toggle('hidden', !canFly);
   setMood($('#mapMascot'), full && !passed ? 'glad' : 'normal', false);
   mapSay(message || (
-    passed ? 'Här har vi redan varit. Du kan alltid samla fler Kattpengar och guld!'
+    passed ? 'Här har vi redan varit. Du kan alltid samla fler Kattpengar och guldstjärnor!'
     : canFly ? (w === 1 ? `Jetpacken är vår! Nu flyger vi till ${next.name}!` : `Tanken är full! Nu flyger vi till ${next.name}!`)
     : !next ? (full ? 'Du har klarat sista världen. Nu är du en klockmästare!' : 'Sista världen! Klara alla banor så är du en klockmästare!')
     : full ? `Tanken är full! ${next.name} är inte färdig än, men snart.`
     : w === 1 ? 'Klara alla banor så kanske vi hittar en jetpack!'
     : `Klara alla banor så flyger vi till ${next.name}!`));
+}
+
+/* ---------- Världskartan ---------- */
+// Var världarna ligger på bilden: mitten x, mitten y, bredd, höjd (i % av bilden)
+const WORLD_SPOTS = [[16, 50, 24, 30], [28, 25, 22, 32], [71.5, 27, 22, 38], [84, 50, 22, 26], [50, 83, 23, 32], [76, 81, 25, 34], [26, 80, 24, 32], [50, 17, 22, 27]];
+
+function openWorlds() {
+  showScreen('worlds');
+  $('#wmText').textContent = store.world === 1 ? 'Här är alla världar vi ska besöka!' : 'Vart ska vi åka?';
+  const box = $('#wmPlaces');
+  box.innerHTML = '';
+  WORLDS.forEach(x => {
+    const open = x.id <= store.world, b = document.createElement('button'), [px, py, bw, bh] = WORLD_SPOTS[x.id - 1];
+    b.className = 'wm-place' + (open ? '' : ' locked');
+    b.style.cssText = `left:${px}%; top:${py}%; width:${bw}%; height:${bh}%; --chip:${x.node}`;
+    b.setAttribute('aria-label', `Värld ${x.id}, ${x.name}${open ? '' : ', låst'}`);
+    b.innerHTML = `<span class="wm-name">${open ? '' : LOCK}${x.name}</span>`;
+    b.onclick = () => {
+      if (open) return openMap(x.id);
+      $('#wmText').textContent = x.id === store.world + 1 ? `Klara alla banor i ${worldById(store.world).name} så flyger vi till ${x.name}!`
+        : `${x.name} ligger längre bort. Vi tar en värld i taget!`;
+      b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
+    };
+    box.appendChild(b);
+  });
+
+  // Samma pil som på kartorna visar var Miso är
+  pinFace();
+  const pin = $('#mapPin').cloneNode(true), [x, y] = WORLD_SPOTS[viewWorld - 1];
+  pin.removeAttribute('id');
+  pin.querySelector('#pinFace').removeAttribute('id');
+  pin.classList.remove('walking');
+  pin.style.cssText = `left:${x}%; top:${y - 5}%; --turn:0deg; --dx:0; --dy:-1`;
+  box.appendChild(pin);
+
+  centerWorlds();
+}
+
+// Stående får inte hela kartan plats i bredd: börja där Miso är. Liggande ligger den mitt på skärmen.
+function centerWorlds() {
+  const s = $('#wmScroll'), x = WORLD_SPOTS[viewWorld - 1][0] / 100;
+  s.scrollLeft = matchMedia('(orientation:portrait)').matches ? x * s.scrollWidth - s.clientWidth / 2 : 0;
 }
 
 /* ---------- Kortet innan man startar en bana ---------- */
@@ -511,8 +659,8 @@ function openLevelCard(l) {
   $('#levelCardNum').textContent = exam ? `Värld ${w}` : `Bana ${w}-${l}`;
   $('#levelCardName').textContent = L.name;
   $('#levelCardEx').textContent = exam ? 'Lite av allt i världen' : `”${L.ex}”`;
-  $('#levelCardMedal').textContent = best === undefined ? '' : medalFor(best, WORLD_ROUND * 3).emoji;
-  $('#levelCardInfo').innerHTML = hasGold(w, l) ? `Du har redan guld här. Nu ger varje rätt svar 1 KP ${COIN}`
+  $('#levelCardMedal').innerHTML = best === undefined ? '' : medalFor(best, WORLD_ROUND * 3).emoji;
+  $('#levelCardInfo').innerHTML = hasGold(w, l) ? `Du har redan guldstjärnan här. Nu ger varje rätt svar 1 KP ${COIN}`
     : exam && !tankFull(w) && w === store.world ? 'Klara provet så blir tanken full!'
     : `Samla upp till ${WORLD_ROUND * 3} KP ${COIN}`;
   $('#levelPlayBtn').onclick = () => { closeLevelCard(); startWorldRound(w, l); };
@@ -594,7 +742,7 @@ function showMaster() {
   $('#welcomeLabel').textContent = 'Grattis! Du är en';
   $('#welcomeTitle').textContent = 'Klockmästare!';
   $('#welcomeText').textContent = 'Du har klarat alla åtta världar. Nu kan du klockan, både med visare och siffror!';
-  $('#welcomeGoal').textContent = 'Miso är jättestolt över dig. Du kan alltid gå tillbaka och samla mer guld och fler Kattpengar.';
+  $('#welcomeGoal').textContent = 'Miso är jättestolt över dig. Du kan alltid gå tillbaka och samla fler guldstjärnor och Kattpengar.';
   $('#welcomeBtn').textContent = 'Hurra!';
   $('#welcomePopup').classList.remove('hidden');
   confetti(200);
