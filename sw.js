@@ -1,5 +1,5 @@
 // Nätverk först, cache som reserv – så appen fungerar offline men alltid hämtar nyaste versionen när det går.
-const CACHE = 'klockkul-v72';
+const CACHE = 'klockkul-v73';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'dela.js', 'garderob.js', 'varldar.js', 'manifest.webmanifest',
   'kartor/klippkullarna.jpg', 'kartor/molntopparna.jpg', 'kartor/glitterfallen.jpg', 'kartor/soloknen.jpg',
   'kartor/svampgruvorna.jpg', 'kartor/lavatrasket.jpg', 'kartor/blomoarna.jpg', 'kartor/stjarnvarlden.jpg', 'kartor/varldskartan.jpg',

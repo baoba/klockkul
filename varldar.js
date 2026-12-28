@@ -36,20 +36,24 @@ const T = {
   // Digitalt på eftermiddagen och kvällen, 13–23
   setLate:  (...minutes) => () => digiTask((1 + rand(11)) * 60 + pick(minutes), true, false),
   readLate: (...minutes) => () => digiTask((1 + rand(11)) * 60 + pick(minutes), true, true),
-  // Räkna framåt: klockan visar from, svaret är add minuter senare
-  later:    (...adds) => () => laterTask(pick(adds), true),
-  setLater: (...adds) => () => laterTask(pick(adds), false),
+  // Räkna framåt: klockan visar from, svaret är add minuter senare. known = minuterna man har lärt sig hittills,
+  // både klockan och svaren håller sig till dem.
+  later:    (known, ...adds) => () => laterTask(known, pick(adds), true),
+  setLater: (known, ...adds) => () => laterTask(known, pick(adds), false),
+  ago:      (known, ...adds) => () => laterTask(known, -pick(adds), true),        // räkna bakåt
 };
 const MINUTES = [5, 10, 20, 40, 50, 55];
 const ALL_MINUTES = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
-const LATER = { 5: '5 minuter', 10: '10 minuter', 15: 'en kvart', 20: '20 minuter', 30: 'en halvtimme', 45: 'tre kvart', 60: 'en timme' };
+const HALVES = [0, 30], QUARTERS = [0, 15, 30, 45], EASY_MINUTES = [...QUARTERS, ...MINUTES];     // allt utom fem minuter i/över halv
+const LATER = { 5: '5 minuter', 10: '10 minuter', 15: 'en kvart', 20: '20 minuter', 25: '25 minuter', 30: 'en halvtimme', 35: '35 minuter',
+  40: '40 minuter', 45: 'tre kvart', 50: '50 minuter', 60: 'en timme' };
 
 function digiTask(t, late, read) {
   return { mode: 'digital', t, pm: late || t < 60, late, read, key: (read ? 'rd' : 'sd') + (late ? 'k' : '') + t };
 }
-function laterTask(add, read) {
-  const from = rand(12) * 60 + pick([0, 15, 30, 45]);
-  return { mode: 'ord', kind: 'later', from, add, t: mod(from + add, 720), pm: false, read, key: (read ? 'l' : 'sl') + from + '+' + add };
+function laterTask(known, add, read) {
+  const from = rand(12) * 60 + pick(known.filter(m => known.includes(mod(m + add, 60))));
+  return { mode: 'ord', kind: 'later', known, from, add, t: mod(from + add, 720), pm: false, read, key: (read ? 'l' : 'sl') + from + (add < 0 ? '' : '+') + add };
 }
 
 /* ---------- Världarna ---------- */
@@ -102,8 +106,8 @@ const WORLDS = [
       { name: 'Läs hela timmar', ex: 'vad är klockan?',       tasks: [T.read(0)] },
       { name: 'Halva timmar',    ex: 'halv tre',              tasks: [T.set(30)] },
       { name: 'Läs halva timmar', ex: 'vad är klockan?',      tasks: [T.read(30)] },
-      { name: 'Hela och halva',  ex: 'fyra eller halv fyra?', tasks: [T.set(0, 30), T.read(0, 30)] },
-      { name: 'Provet',          ex: 'lite av allt',          tasks: [T.set(0), T.read(0), T.set(30), T.read(30), T.set(30), T.start] },
+      { name: 'Hela och halva',  ex: 'vad är klockan om en halvtimme?', tasks: [T.set(0, 30), T.later(HALVES, 30, 60), T.read(0, 30)] },
+      { name: 'Provet',          ex: 'lite av allt',          tasks: [T.set(0), T.read(0), T.set(30), T.read(30), T.later(HALVES, 30, 60), T.start] },
     ],
   },
   {
@@ -125,8 +129,8 @@ const WORLDS = [
       { name: 'Läs kvart över',  ex: 'vad är klockan?',       tasks: [T.read(15)] },
       { name: 'Kvart i',         ex: 'kvart i fyra',          tasks: [T.set(45)] },
       { name: 'Läs kvart i',     ex: 'vad är klockan?',       tasks: [T.read(45)] },
-      { name: 'Över eller i?',   ex: 'kvart över eller kvart i?', tasks: [T.set(15, 45), T.read(15, 45)] },
-      { name: 'Provet',          ex: 'lite av allt',          tasks: [T.set(15), T.read(15), T.set(45), T.read(45), T.set(15, 45), T.read(0, 30)] },
+      { name: 'Över eller i?',   ex: 'vad är klockan om en kvart?', tasks: [T.set(15, 45), T.later(QUARTERS, 15, 30), T.read(15, 45)] },
+      { name: 'Provet',          ex: 'lite av allt',          tasks: [T.set(15), T.read(15), T.set(45), T.read(45), T.later(QUARTERS, 15, 30, 45), T.read(0, 30)] },
     ],
   },
   {
@@ -171,8 +175,8 @@ const WORLDS = [
       { name: 'Tio minuter', ex: 'tio minuter i fyra', tasks: [T.set(10), T.set(50)] },
       { name: 'Tjugo minuter', ex: 'tjugo minuter över tre', tasks: [T.set(20), T.set(40)] },
       { name: 'Läs minuterna', ex: 'vad är klockan?', tasks: [T.read(5, 10, 20), T.read(40, 50, 55)] },
-      { name: 'Alla minuter', ex: 'tio minuter över eller i?', tasks: [T.set(...MINUTES), T.read(...MINUTES)] },
-      { name: 'Provet', ex: 'lite av allt', tasks: [T.set(5, 55), T.set(10, 50), T.set(20, 40), T.read(5, 10, 20), T.read(40, 50, 55), T.setDigi(15, 45)] },
+      { name: 'Alla minuter', ex: 'vad är klockan om 20 minuter?', tasks: [T.set(...MINUTES), T.later(EASY_MINUTES, 5, 10, 20), T.read(...MINUTES)] },
+      { name: 'Provet', ex: 'lite av allt', tasks: [T.set(5, 55), T.set(10, 50), T.set(20, 40), T.read(5, 10, 20), T.read(40, 50, 55), T.later(EASY_MINUTES, 10, 20)] },
     ],
   },
   {
@@ -194,8 +198,8 @@ const WORLDS = [
       { name: 'Läs fem minuter i halv', ex: 'vad är klockan?', tasks: [T.read(25)] },
       { name: 'Fem minuter över halv', ex: 'fem minuter över halv tre', tasks: [T.set(35)] },
       { name: 'Läs fem minuter över halv', ex: 'vad är klockan?', tasks: [T.read(35)] },
-      { name: 'Före eller efter halv?', ex: 'fem minuter i eller över halv?', tasks: [T.set(25, 35), T.read(25, 35)] },
-      { name: 'Provet', ex: 'lite av allt', tasks: [T.set(25), T.read(25), T.set(35), T.read(35), T.set(...MINUTES), T.read(...MINUTES)] },
+      { name: 'Före eller efter halv?', ex: 'vad är klockan om 25 minuter?', tasks: [T.set(25, 35), T.later(ALL_MINUTES, 20, 25), T.read(25, 35)] },
+      { name: 'Provet', ex: 'lite av allt', tasks: [T.set(25), T.read(25), T.set(35), T.read(35), T.set(...MINUTES), T.later(ALL_MINUTES, 20, 25, 35)] },
     ],
   },
   {
@@ -218,7 +222,7 @@ const WORLDS = [
       { name: 'Läs eftermiddagstider', ex: '03:00 eller 15:00?', tasks: [T.readLate(0, 30)] },
       { name: 'Kvartar efter tolv', ex: '16:45', tasks: [T.setLate(15, 45), T.readLate(15, 45)] },
       { name: 'Hela kvällen', ex: '18:20', tasks: [T.setLate(5, 10, 20, 25, 35, 40, 50, 55), T.readLate(5, 10, 20, 25, 35, 40, 50, 55)] },
-      { name: 'Provet', ex: 'lite av allt', tasks: [T.setLate(0), T.setLate(30), T.setLate(15, 45), T.readLate(0, 30), T.readLate(15, 45), T.readLate(...MINUTES)] },
+      { name: 'Provet', ex: 'lite av allt', tasks: [T.setLate(0), T.setLate(30), T.setLate(15, 45), T.readLate(0, 30, 15, 45), T.readLate(...MINUTES), T.later(ALL_MINUTES, 20, 25, 35)] },
     ],
   },
   {
@@ -237,12 +241,12 @@ const WORLDS = [
       [[70, 28], [66, 25.5], [60, 24.5], [55, 22]],
     ],
     levels: [
-      { name: 'En timme senare', ex: 'vad är klockan om en timme?', tasks: [T.later(60), T.later(30)] },
-      { name: 'En kvart senare', ex: 'vad är klockan om en kvart?', tasks: [T.later(15), T.later(15, 30, 45)] },
-      { name: 'Några minuter senare', ex: 'vad är klockan om 20 minuter?', tasks: [T.later(5, 10), T.later(20)] },
-      { name: 'Ställ fram klockan', ex: '20 minuter framåt', tasks: [T.setLater(15, 30, 60), T.setLater(5, 10, 20)] },
-      { name: 'Allt om klockan', ex: 'allt du har lärt dig', tasks: [T.set(...ALL_MINUTES), T.readLate(...ALL_MINUTES), T.read(...ALL_MINUTES), T.setLate(...ALL_MINUTES), T.later(10, 15, 20, 30)] },
-      { name: 'Provet', ex: 'lite av allt', tasks: [T.set(...ALL_MINUTES), T.read(...ALL_MINUTES), T.setLate(...ALL_MINUTES), T.readLate(...ALL_MINUTES), T.later(10, 15, 20, 30), T.setLater(10, 15, 20, 30)] },
+      { name: 'En timme senare', ex: 'vad är klockan om en timme?', tasks: [T.later(ALL_MINUTES, 60), T.later(ALL_MINUTES, 30)] },
+      { name: 'En kvart senare', ex: 'vad är klockan om en kvart?', tasks: [T.later(ALL_MINUTES, 15), T.later(ALL_MINUTES, 15, 45)] },
+      { name: 'Många minuter senare', ex: 'vad är klockan om 25 minuter?', tasks: [T.later(ALL_MINUTES, 20, 25), T.later(ALL_MINUTES, 35, 40)] },
+      { name: 'Ställ fram klockan', ex: '25 minuter framåt', tasks: [T.setLater(ALL_MINUTES, 15, 20, 30), T.setLater(ALL_MINUTES, 25, 35, 40)] },
+      { name: 'För en stund sedan', ex: 'vad var klockan för en kvart sedan?', tasks: [T.ago(ALL_MINUTES, 5, 10, 15), T.ago(ALL_MINUTES, 20, 30, 60)] },
+      { name: 'Provet', ex: 'lite av allt', tasks: [T.set(...ALL_MINUTES), T.setLate(...ALL_MINUTES), T.readLate(...ALL_MINUTES), T.later(ALL_MINUTES, 25, 35, 40, 50), T.setLater(ALL_MINUTES, 20, 25, 40), T.ago(ALL_MINUTES, 10, 15, 20, 30)] },
     ],
   },
 ];
@@ -329,7 +333,7 @@ function readNext(q) {
   $('#promptLabel').textContent = 'Titta på klockan';
   $('#prompt').classList.remove('digital');
   $('#prompt').textContent = amount ? 'Hur mycket är blått?'
-    : q.kind === 'later' ? `Vad är klockan om ${LATER[q.add]}?`
+    : q.kind === 'later' ? (q.add < 0 ? `Vad var klockan för ${LATER[-q.add]} sedan?` : `Vad är klockan om ${LATER[q.add]}?`)
     : q.late ? `Vad är klockan på ${q.t < 360 ? 'eftermiddagen' : 'kvällen'}?` : 'Vad är klockan?';
   say(G.index === 0 ? 'Välj ett svar och tryck sedan på den gröna knappen.' : '', '');
 
@@ -382,8 +386,8 @@ function wrongDigital(q, right) {
   return [hour, minute].map(v => { const x = mod(v, 720); return x < 60 ? x + 720 : x; });
 }
 
-// Räknat bakåt, fel timme eller lite fel antal minuter
-const wrongLater = q => twoOf(q.t, [q.from - q.add, q.t + 60, q.t - 60, q.t + (q.add > 10 ? -5 : 5)]);
+// Räknat åt fel håll, fel timme eller en siffra för lite eller för mycket. Bara tider man har lärt sig.
+const wrongLater = q => twoOf(q.t, [q.from - q.add, q.t + 60, q.t - 60, q.t - 5, q.t + 5].filter(x => q.known.includes(mod(x, 60))));
 
 function readWrongMsg(q) {
   G.choice.button.classList.replace('chosen', 'wrong');
@@ -391,10 +395,11 @@ function readWrongMsg(q) {
   const H = Math.floor(q.t / 60), name = h => h % 12 === 0 ? 12 : h % 12, min = q.t % 60;
   const cHour = x => `<b class="c-hour">${x}</b>`, cMin = x => `<b class="c-min">${x}</b>`;
   if (q.kind === 'later') {
-    if (G.attempts === 1) return q.add === 60 ? 'Inte riktigt. En timme är ett helt varv för den <b class="c-min">långa</b> visaren.'
-      : 'Inte riktigt. Börja där den <b class="c-min">långa</b> visaren står och räkna framåt.';
-    if (q.add === 60) return 'Psst! Den långa visaren hamnar på samma ställe. Det är bara timmen som ändras.';
-    return `Psst! Varje siffra är fem minuter. Flytta den <b class="c-min">långa</b> visaren ${q.add === 5 ? 'en siffra' : cMin(q.add / 5) + ' siffror'} framåt.`;
+    const back = q.add < 0, n = Math.abs(q.add), way = back ? 'bakåt' : 'framåt';
+    if (G.attempts === 1) return n === 60 ? 'Inte riktigt. En timme är ett helt varv för den <b class="c-min">långa</b> visaren.'
+      : 'Inte riktigt. Börja där den <b class="c-min">långa</b> visaren står och räkna ' + way + '.';
+    if (n === 60) return 'Psst! Den långa visaren hamnar på samma ställe. Det är bara timmen som ändras.';
+    return `Psst! Varje siffra är fem minuter. Flytta den <b class="c-min">långa</b> visaren ${n === 5 ? 'en siffra' : cMin(n / 5) + ' siffror'} ${way}.`;
   }
   if (q.mode === 'digital') {
     const minutes = `den <b class="c-min">långa</b> visaren visar ${cMin(String(min).padStart(2, '0'))} minuter`;
