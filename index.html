@@ -12,28 +12,56 @@
 <link rel="apple-touch-icon" href="ikoner/apple-touch-icon.png">
 <link rel="icon" href="ikoner/icon-512.png">
 <title>Klockkul</title>
-<link rel="stylesheet" href="style.css?v=83">
+<link rel="stylesheet" href="style.css?v=112">
 </head>
 <body>
 
-<!-- KARTAN (startsidan) -->
-<section id="map" class="screen active">
+<!-- STARTSKÄRMEN: äventyr eller övning -->
+<section id="home" class="screen active">
+  <div class="home-cards">
+    <div class="welcome-card home-adventure">
+      <div class="welcome-text">
+        <p class="welcome-label">Äventyret i</p>
+        <h1>Misoversum</h1>
+        <p class="welcome-lead">Besök världar och lås upp roliga kläder åt Miso – samtidigt som du lär dig klockan.</p>
+      </div>
+      <button id="homeAdventureBtn" class="big-btn next">Börja äventyret</button>
+    </div>
+    <div class="welcome-card home-train">
+      <div class="home-clocks" aria-hidden="true">
+        <img src="ikoner/minutvisaren.png" alt="">
+        <img src="ikoner/digital-tid.png" alt="">
+        <img src="ikoner/hela-klockan.png" alt="">
+      </div>
+      <div class="welcome-text">
+        <h1>Övningsläge</h1>
+        <p class="welcome-lead">Om du inte känner dig redo för ett äventyr kan du öva på klockan här i lugn och ro.</p>
+      </div>
+      <button id="homeTrainBtn" class="big-btn next">Träna i lugn och ro</button>
+    </div>
+  </div>
+</section>
+
+<!-- KARTAN -->
+<section id="map" class="screen">
   <header class="map-head">
     <div class="map-title">
       <p id="worldLabel">Värld 1</p>
       <h1 id="worldName"></h1>
+      <div class="map-coins"><span class="coin"></span><span class="star-count" data-stars>0</span><span class="kp">KP</span></div>
     </div>
-    <button class="game-btn green" id="trainBtn">Träna fritt</button>
-    <button class="wardrobe-btn game-btn blue" id="wardrobeBtn">
-      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M9 7a3 3 0 1 1 3 3v2.2M12 12.2 2.8 18.4c-.9.6-.5 1.6.5 1.6h17.4c1 0 1.4-1 .5-1.6Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Garderob
-    </button>
-    <div class="star-badge game-btn gold"><span class="coin"></span><span class="star-count" data-stars>0</span><span class="kp">KP</span></div>
-    <button class="game-btn purple" id="worldsBtn">
-      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20ZM9 4v13.5M15 6.5V20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Världar
-    </button>
   </header>
+  <nav class="map-btns">
+    <button class="round-btn" id="wardrobeBtn" aria-label="Garderob">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5 2.5 7l2 4.5 2.5-1V20h10v-9.5l2.5 1 2-4.5-6-3.5a3.5 3.5 0 0 1-7 0Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="round-btn purple" id="worldsBtn" aria-label="Världar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 1 0 18a9 9 0 0 1 0-18ZM12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18M3 12h18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="round-btn grey" id="menuBtn" aria-label="Till startskärmen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
 
   <div class="map-area">
     <img id="mapImg" class="map-img" alt="">
@@ -63,9 +91,6 @@
       <button class="round-btn" id="levelCloseBtn" aria-label="Stäng"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
       <p id="levelCardNum"></p>
       <h2 id="levelCardName"></h2>
-      <p id="levelCardEx"></p>
-      <p id="levelCardMedal"></p>
-      <p id="levelCardInfo"></p>
       <button id="levelPlayBtn" class="big-btn">Spela</button>
     </div>
   </div>
@@ -77,42 +102,19 @@
   <h1 id="flightText"></h1>
 </section>
 
-<!-- TRÄNA FRITT -->
+<!-- TRÄNA FRITT: först vad man vill träna på, sedan nivå (renderStart i app.js) -->
 <section id="start" class="screen">
   <header class="start-head">
-    <button class="round-btn" id="trainHomeBtn" aria-label="Till kartan">
-      <svg viewBox="0 0 24 24" width="28" height="28"><path d="M3 11.5 12 4l9 7.5M6 10v9h4.5v-5h3v5H18v-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <button class="round-btn" id="trainBackBtn" aria-label="Tillbaka">
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <div class="mascot-slot" data-mood="glad"></div>
     <div class="title">
-      <h1>Träna fritt</h1>
-      <p class="sub">Öva på precis det du vill</p>
+      <p class="train-game" id="trainGame"></p>
+      <h1 id="trainTitle"></h1>
     </div>
-    <div class="star-badge"><span class="coin"></span><span class="star-count" data-stars>0</span><span class="kp">KP</span></div>
+    <div class="mascot-slot" data-mood="glad"></div>
   </header>
-
-  <h2>Välj spel</h2>
-  <div class="modes" id="modes">
-    <button class="mode" data-mode="dela">
-      <span class="mode-icon"><svg viewBox="-24 -24 48 48" width="46" height="46"><circle r="21" fill="rgba(255,255,255,.35)"/><path d="M0 0 L0 -21 A21 21 0 0 1 21 0 Z" fill="#fff"/><path d="M0 0 L21 0 A21 21 0 0 1 0 21 Z" fill="rgba(255,255,255,.7)"/></svg></span>
-      <span class="mode-name">Grundläggande</span>
-      <span class="mode-desc">Hel, halv, kvart och minutvisaren</span>
-    </button>
-    <button class="mode" data-mode="ord">
-      <span class="mode-icon">Aa</span>
-      <span class="mode-name">Ord</span>
-      <span class="mode-desc">Läs orden och ställ klockan</span>
-    </button>
-    <button class="mode" data-mode="digital">
-      <span class="mode-icon digital-font">7:45</span>
-      <span class="mode-name">Digital</span>
-      <span class="mode-desc">Läs digital tid och ställ klockan</span>
-    </button>
-  </div>
-
-  <h2>Välj nivå</h2>
-  <div class="levels" id="levels"></div>
-
+  <div class="train-body"><div id="trainCards"></div></div>
 </section>
 
 <!-- GARDEROB -->
@@ -260,9 +262,9 @@
   </div>
 </div>
 
-<script src="dela.js?v=83"></script>
-<script src="garderob.js?v=83"></script>
-<script src="varldar.js?v=83"></script>
-<script src="app.js?v=83"></script>
+<script src="dela.js?v=112"></script>
+<script src="garderob.js?v=112"></script>
+<script src="varldar.js?v=112"></script>
+<script src="app.js?v=112"></script>
 </body>
 </html>

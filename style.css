@@ -86,31 +86,36 @@ h1, h2 { margin:0; }
 #start { overflow-y:auto; gap:14px; padding-bottom:max(28px, env(safe-area-inset-bottom)); -webkit-overflow-scrolling:touch; }
 .start-head { display:flex; align-items:center; gap:20px; margin-bottom:6px; }
 .start-head .title { flex:1; }
-.start-head h1 { font-size:64px; font-weight:900; color:var(--accent); letter-spacing:1px; text-shadow:0 4px 0 rgba(0,0,0,.08); }
-.sub { margin:2px 0 0; font-size:22px; color:var(--muted); font-weight:700; }
-#start h2 { font-size:26px; font-weight:900; margin-top:10px; }
+.start-head h1 { text-wrap:balance; font-size:64px; font-weight:900; color:var(--accent); letter-spacing:1px; text-shadow:0 4px 0 rgba(0,0,0,.08); }
 
-.modes { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; }
-.mode {
-  display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; column-gap:16px; text-align:left; align-items:center;
-  padding:18px 22px; border-radius:28px; background:var(--card); box-shadow:0 6px 0 rgba(0,0,0,.08); border:4px solid transparent;
-}
-.mode.active { border-color:var(--accent); }
-.mode-icon { grid-row:1/3; width:70px; height:70px; border-radius:20px; display:grid; place-items:center; background:var(--accent); color:#fff; font-size:28px; font-weight:900; }
-.digital-font { font-variant-numeric:tabular-nums; font-size:22px; }
-.mode-name { font-size:28px; font-weight:900; }
-.mode-desc { font-size:17px; color:var(--muted); font-weight:700; }
-
-.levels { display:grid; grid-template-columns:repeat(var(--cols, 4), 1fr); gap:16px; }
 .level {
   position:relative; padding:20px 16px 18px; border-radius:30px; color:#fff; text-align:center;
   box-shadow:0 8px 0 rgba(0,0,0,.15); display:flex; flex-direction:column; align-items:center; gap:6px;
 }
 .level:active { transform:translateY(6px); box-shadow:0 2px 0 rgba(0,0,0,.15); }
-.level-num { width:62px; height:62px; border-radius:50%; background:rgba(255,255,255,.3); display:grid; place-items:center; font-size:34px; font-weight:900; }
-.level-name { font-size:21px; font-weight:900; line-height:1.15; }
-.level-ex { font-size:16px; font-weight:700; opacity:.9; font-style:italic; }
-.level-best { font-size:15px; font-weight:800; background:rgba(255,255,255,.25); padding:4px 12px; border-radius:99px; margin-top:4px; min-height:26px; }
+.level-num { position:absolute; left:14px; top:14px; width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,.3); display:grid; place-items:center; font-size:30px; font-weight:900; }
+.level-name { font-size:24px; font-weight:900; line-height:1.15; text-wrap:balance; }
+.level-medal { position:absolute; right:12px; top:12px; font-size:48px; line-height:1; }
+
+/* Träna fritt: korten ligger mitt på sidan */
+.train-game { margin:0; font-size:22px; font-weight:800; color:var(--muted); }
+.train-game:empty { display:none; }
+.train-body { flex:1; display:flex; align-items:center; }
+#trainCards { width:100%; display:grid; gap:20px; animation:pop-in .25s ease-out; }
+.levels { grid-template-columns:repeat(4, 1fr); }
+.levels .level { padding:74px 14px 26px; gap:18px; justify-content:flex-start; }
+/* Sex nivåer: två rader, klockan mellan siffran och stjärnan */
+.levels.six { grid-template-columns:repeat(3, 1fr); }
+.levels.six .level { padding:22px 14px 28px; gap:14px; }
+.levels.six .mini-clock { width:156px; }
+.train-games { grid-template-columns:repeat(3, 1fr); }
+.train-games .level { padding:32px 18px 34px; gap:20px; }
+.train-games .level-name { font-size:29px; }
+.mini-clock { width:min(150px, 100%); aspect-ratio:1; flex:none; }
+.train-games .mini-clock { width:min(236px, 100%); }
+.mini-digital, .train-say { background:#fff; color:#003156; font-weight:900; font-variant-numeric:tabular-nums; }
+.mini-digital { display:flex; align-items:center; justify-content:center; width:min(168px, 100%); height:96px; margin:27px 0; border:5px solid #12304A; border-radius:24px; font-size:44px; }
+.train-say { padding:9px 22px; border-radius:99px; font-size:23px; white-space:nowrap; }
 
 
 /* ============ Spel ============ */
@@ -191,10 +196,19 @@ h1, h2 { margin:0; }
   .clock-wrap { width:min(86vw, 52vh); }
   .prompt { font-size:44px; }
   .actions { flex-direction:row; }
-  .levels { grid-template-columns:repeat(var(--pcols, 2), 1fr); }
+  .levels { grid-template-columns:1fr 1fr; }
+  .levels .mini-clock { width:190px; }
+  .levels.six { grid-template-columns:1fr 1fr; }
+  .levels.six .mini-clock { width:188px; }
+  .levels .mini-digital { margin:47px 0; }
+  /* Spelen som breda rader: klockan till vänster, texten till höger */
+  .train-games { grid-template-columns:1fr; }
+  .train-games .level { display:grid; grid-template-columns:auto 1fr; column-gap:36px; row-gap:14px; padding:26px 36px 34px; justify-items:start; text-align:left; }
+  .train-games .mini-clock { grid-row:1/3; width:200px; }
+  .train-games .level-name { align-self:end; font-size:36px; }
+  .train-say { align-self:start; font-size:28px; }
 }
 @media (max-width:700px) {
-  .modes { grid-template-columns:1fr; }
   .start-head h1 { font-size:44px; }
   .mascot-slot { width:86px; height:110px; }
 }
@@ -222,7 +236,6 @@ h1, h2 { margin:0; }
 .piece-btn:active { transform:translateY(5px); box-shadow:0 1px 0 rgba(0,0,0,.1); }
 .piece-btn svg { width:70px; height:70px; }
 .undo-btn { margin-left:auto; }
-@media (orientation:portrait) { .modes .mode-desc { font-size:15px; } }
 
 /* =====================================================================
    PLATT STIL – inga skuggor, ljuseffekter, korn eller 3D-knappar.
@@ -237,14 +250,12 @@ h1, h2 { margin:0; }
 body { background:var(--bg); }
 
 /* Ytor är platta. Knapparnas 3D-stil ligger sist i filen */
-.star-badge, .round-btn, .pill-btn, .big-btn, .mode, .mode-icon, .level, .level-num, .level-best,
+.star-badge, .round-btn, .pill-btn, .big-btn, .level, .level-num,
 .dot, .prompt-card, .bubble, .end-card, .piece-btn { box-shadow:none !important; }
 body * { text-shadow:none !important; }
 
 /* Tunn kant i stället för skugga på ljusa ytor */
 .prompt-card, .bubble, .end-card, .star-badge, .round-btn, .pill-btn, .piece-btn, .dot { border:2px solid var(--line); }
-.mode { border-color:var(--line); }
-.mode.active { border-color:var(--accent); }
 .bubble::before { left:-15px; }
 
 
@@ -293,20 +304,13 @@ body * { text-shadow:none !important; }
   --text:#003156;                 /* mörkblå text som bubblan */
   --muted:#003156;
 }
-.mode-desc, .sub, .prompt-extra, .prompt-sub { opacity:.75; }   /* beskrivningar lite ljusare än rubriker */
+.prompt-extra, .prompt-sub { opacity:.75; }   /* beskrivningar lite ljusare än rubriker */
 
 /* 13–24-siffrorna ligger ovanpå visarna, med en ljus kant så att de syns mot visaren */
 .h24-num { paint-order:stroke; stroke:#FFFAF1; stroke-width:6px; stroke-linejoin:round; pointer-events:none; }
 .hour24-ring { pointer-events:none; }
 
 /* ============ Misos garderob ============ */
-.wardrobe-btn {
-  position:relative; display:flex; align-items:center; gap:10px; padding:10px 22px; border-radius:999px;
-  background:var(--card); border:2px solid var(--line); font-size:24px; font-weight:800; white-space:nowrap;
-}
-.wardrobe-btn.news::after {   /* prick när något nytt går att köpa */
-  content:""; position:absolute; top:-4px; right:6px; width:20px; height:20px; border-radius:50%; background:#EF476F; border:3px solid #fff;
-}
 .wardrobe-title { flex:1; font-size:40px; font-weight:900; color:var(--accent); }
 .wardrobe-body { flex:1; min-height:0; display:flex; gap:32px; padding-top:20px; }
 .wardrobe-miso { flex:0 0 38%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; }
@@ -321,7 +325,7 @@ body * { text-shadow:none !important; }
   display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 10px; min-width:0;
   background:var(--card); border:4px solid var(--line); border-radius:28px;
 }
-.outfit:active, .wardrobe-btn:active { transform:scale(.96); }
+.outfit:active { transform:scale(.96); }
 .outfit img { width:100%; height:150px; object-fit:contain; }
 .outfit-name { font-size:19px; font-weight:900; line-height:1.15; }
 .outfit-status { margin-top:auto; font-size:17px; font-weight:800; }
@@ -340,8 +344,6 @@ body * { text-shadow:none !important; }
 @media (orientation:portrait) {
   .start-head { gap:14px; }
   .start-head h1 { font-size:50px; }
-  .start-head .sub { font-size:18px; }
-  .wardrobe-btn { font-size:20px; padding:10px 16px; gap:8px; }
   #game .topbar { gap:10px; }
   #game .progress { gap:6px; min-width:0; }
   #game .dot { width:26px; height:26px; font-size:15px; }
@@ -360,9 +362,11 @@ body * { text-shadow:none !important; }
   display:inline-block; width:1.15em; height:1.15em; vertical-align:-.22em; flex:none;
   background:url("ikoner/mynt.png") center/contain no-repeat;
 }
-.star {   /* guldstjärnan, följer textens storlek precis som de andra medaljerna */
+.star {   /* guld-, silver- eller bronsstjärna, följer textens storlek */
   display:inline-block; width:1.2em; height:1.2em; vertical-align:-.25em; background:url("ikoner/star.png") center/contain no-repeat;
 }
+.star.silver { background-image:url("ikoner/star-silver.png"); }
+.star.brons { background-image:url("ikoner/star-brons.png"); }
 .node-medal .star {   /* mörk kant, så att den syns även på guldkartan */
   width:1.55em; height:1.55em; margin:-.25em -.25em 0 0;
   filter:drop-shadow(.25cqw 0 #12304A) drop-shadow(-.25cqw 0 #12304A) drop-shadow(0 .25cqw #12304A) drop-shadow(0 -.25cqw #12304A);
@@ -373,12 +377,6 @@ body * { text-shadow:none !important; }
 /* ============ Grundläggande nivå 4: bara minutvisaren ============ */
 .dela.only-minute .minute-ring { display:inline; }
 .dela.only-minute .dela-marker { display:none; }
-/* Stående: ikonen ovanför texten så att "Grundläggande" får plats i kortet */
-@media (orientation:portrait) and (min-width:701px) {
-  .mode { grid-template-columns:1fr; grid-template-rows:auto auto 1fr; row-gap:6px; justify-items:center; text-align:center; padding:16px 12px; }
-  .mode-icon { grid-row:auto; }
-  .mode-desc { align-self:start; }
-}
 
 /* ============ Popup vid rätt svar ============ */
 .scrim {
@@ -588,20 +586,14 @@ body * { text-shadow:none !important; }
 .level-card p { margin:0; font-size:24px; font-weight:700; line-height:1.3; }
 .level-card h2 { color:var(--w-dark); }
 .level-card .round-btn { position:absolute; right:20px; top:20px; }
-#levelCardMedal { font-size:64px; line-height:1.1; }
-#levelCardMedal:empty { display:none; }
-#levelCardInfo { margin-top:12px; }
-.level-card .big-btn { margin-top:20px; }
+.level-card .big-btn { margin-top:28px; }
 
 .map-title p, .map-title h1 { color:var(--sky-ink); }
 #map { overflow:hidden; }
 /* Liggande: kartan fyller höjden till höger, resten i en kolumn till vänster */
 @media (orientation:landscape) {
   .map-head, .tank-dock { width:min(352px, 100vw - 100vh + 40px); min-width:270px; }
-  .map-head { flex-wrap:wrap; gap:12px; }
-  .map-title { flex:1 0 100%; }
   .map-title h1 { font-size:40px; }
-  .map-head .game-btn { width:calc(50% - 6px); }
   .map-area { position:absolute; right:0; top:0; height:100%; }
   .tank-dock { flex:1; min-height:0; gap:14px; padding:10px 0 10px; }
   .tank-dock .fuel { height:auto; align-self:stretch; }
@@ -613,13 +605,34 @@ body * { text-shadow:none !important; }
 }
 /* Stående: kartan fyller alltid hela bredden, mitt emellan knapparna och tanken */
 @media (orientation:portrait) {
-  .map-head { flex-wrap:wrap; gap:10px; }
-  .map-title { flex:1 0 100%; }
   .map-title h1 { font-size:34px; }
-  .map-head .game-btn { flex:1 1 0; }
   .map-area { position:absolute; left:0; width:100%; top:calc(50% + 10px); transform:translateY(-50%); }
   .map-img { -webkit-mask-image:linear-gradient(transparent, #000 7%, #000 93%, transparent); mask-image:linear-gradient(transparent, #000 7%, #000 93%, transparent); }
   .tank-dock { padding-bottom:10px; }
+}
+
+/* ============ Startskärmen ============ */
+#home { overflow-y:auto; -webkit-overflow-scrolling:touch; background:linear-gradient(#1A1C3ACC, #1A1C3ACC), url("kartor/varldskartan.jpg") 0 50% / cover no-repeat; }
+.home-cards { flex:1 0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(28px, calc(16vh - 144px), 75px); }
+.home-cards .welcome-card { width:min(730px, 86%); padding:220px 44px 44px; justify-content:flex-end; animation:none; }
+.home-cards .home-adventure { background:linear-gradient(#fff0 21.2%, #fff 37%), url("kartor/klippkullarna.jpg") right 0 top -80px / 1306px 726px no-repeat, #fff; }
+.home-cards .home-train { padding-top:32px; background:#fff; }
+.home-cards .big-btn { animation:none; }   /* här ska knapparna stå still */
+/* De tre klockorna: den stora i mitten ligger framför de små */
+.home-clocks { --s:198px; position:relative; flex:none; align-self:center; width:calc(var(--s) * 1.676); height:var(--s); }
+.home-clocks img { position:absolute; bottom:4.2%; left:0; width:40.3%; }
+.home-clocks img:nth-child(2) { left:auto; right:0; }
+.home-clocks img:nth-child(3) { bottom:0; left:20.2%; width:59.7%; }
+@media (orientation:portrait) and (max-width:900px) {
+  .home-cards .welcome-card { padding:190px 36px 36px; gap:28px; }
+  .home-cards .home-adventure { background-size:auto auto, 1146px 636px, auto; background-position:0 0, right 0 top -72px, 0 0; }
+  .home-cards .home-train { padding-top:26px; }
+  .home-clocks { --s:170px; }
+}
+@media (orientation:landscape) {
+  .home-cards { flex-direction:row; align-items:stretch; align-content:center; gap:36px; flex:0 0 auto; margin:auto 0; }
+  .home-cards .welcome-card { flex:0 1 500px; width:auto; min-width:0; min-height:630px; }
+  .home-cards .home-adventure { background-size:auto auto, 1146px 636px, auto; background-position:0 0, right -72px top 0, 0 0; }
 }
 
 /* ============ Världskartan ============ */
@@ -634,6 +647,7 @@ body * { text-shadow:none !important; }
   .wm { height:max(56.25vw, min(100%, 65.4vw)); }
   .wm > img { -webkit-mask-image:linear-gradient(transparent, #000 9%); mask-image:linear-gradient(transparent, #000 9%); }
 }
+#worlds::after { content:""; position:absolute; z-index:2; inset:0 0 auto; height:190px; background:linear-gradient(#1A1C40F2 40%, #1A1C4000); pointer-events:none; }   /* så att rubriken syns mot molnen */
 .wm-head {
   position:absolute; z-index:3; left:max(24px, env(safe-area-inset-left)); top:max(20px, env(safe-area-inset-top));
   display:flex; align-items:center; gap:16px; max-width:min(540px, 100% - 48px); color:#fff; pointer-events:none;
@@ -642,9 +656,12 @@ body * { text-shadow:none !important; }
 .wm-head h1 { font-size:34px; font-weight:900; line-height:1.1; }
 .wm-head p { margin:2px 0 0; font-size:19px; font-weight:700; line-height:1.25; text-wrap:balance; text-shadow:0 1px 4px #0B1030; }
 .wm-place { position:absolute; transform:translate(-50%, -50%); padding:0; display:flex; align-items:flex-end; justify-content:center; }
-.wm-place.locked::before { content:""; position:absolute; inset:-8%; border-radius:50%; background:radial-gradient(closest-side, #0B1030C4 45%, #0B103000); }
+.wm-clouds { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }   /* döljer världarna man inte har kommit till */
+.wm-clouds.back { filter:blur(.55cqw); }
+.wm-clouds.front { filter:blur(.22cqw); }
 .wm-name { display:flex; align-items:center; gap:6px; margin-bottom:8%; padding:6px 16px; white-space:nowrap; font-size:clamp(16px, 1.5cqw, 24px); font-weight:900; }
-.wm-place.locked .wm-name { --face:#6E7890; margin-bottom:28%; }
+.wm-place.locked { align-items:center; }
+.wm-place.locked .wm-name { --face:#6E7890; margin:0; }
 .wm-place.nope .wm-name { animation:nope .4s; }
 @keyframes nope { 25%, 75% { transform:translateX(-7px); } 50% { transform:translateX(7px); } }
 .wm .map-pin { width:11cqw; height:11cqw; margin:-5.5cqw 0 0 -5.5cqw; z-index:2; }
@@ -705,7 +722,7 @@ body * { text-shadow:none !important; }
 }
 .welcome-card p { margin:0; line-height:1.2; }
 .welcome-card .welcome-label { font-size:24px; font-weight:860; color:#678FAD; text-transform:uppercase; }
-.welcome-card h2 { font-size:48px; font-weight:860; line-height:1.2; color:#00A774; }
+.welcome-card :is(h1, h2) { font-size:48px; font-weight:860; line-height:1.2; color:#00A774; }
 .welcome-card .welcome-lead { margin-top:20px; font-size:24px; font-weight:590; text-wrap:balance; }
 .welcome-card .welcome-goal { margin-top:20px; font-size:16px; font-weight:590; white-space:pre-line; }
 .welcome-card .welcome-goal:empty { display:none; }
@@ -717,33 +734,30 @@ body * { text-shadow:none !important; }
    Ny sorts knapp: lägg till den i listorna och ge den --face (ytan).
    --pb = knappens vanliga luft nertill, --r = rundning
    ===================================================================== */
-:where(.game-btn, .big-btn, .round-btn, .pill-btn, .piece-btn, .choice-btn, .check-btn, .wm-name, .node-disc, .level, .mode, .outfit) { position:relative; }
-.game-btn, .big-btn, .round-btn, .pill-btn, .piece-btn, .choice-btn, .check-btn, .wm-name, .node-disc, .level, .mode, .outfit {
-  --out:#12304A; --lip:7px; --line-w:3px; --r:999px; --pb:0px; --shine:#ffffff38; --rim:#ffffff73;
+:where(.big-btn, .round-btn, .pill-btn, .piece-btn, .choice-btn, .check-btn, .wm-name, .node-disc, .level, .outfit) { position:relative; }
+.big-btn, .round-btn, .pill-btn, .piece-btn, .choice-btn, .check-btn, .wm-name, .node-disc, .level, .outfit {
+  --out:#12304A; --lip:7px; --line-w:3px; --r:999px; --pb:0px; --rim:#ffffff73;
   isolation:isolate; border:var(--line-w) solid var(--out) !important; border-radius:var(--r); box-shadow:none !important;
   padding-bottom:calc(var(--pb) + var(--lip)) !important;
   background-color:var(--face) !important; background-image:linear-gradient(#00102855, #00102855) !important;   /* underkanten = ytan fast mörkare */
 }
-.game-btn::before, .big-btn::before, .round-btn::before, .pill-btn::before, .piece-btn::before, .choice-btn::before, .check-btn::before,
-.wm-name::before, .node-disc::before, .level::before, .mode::before, .outfit::before {
+.big-btn::before, .round-btn::before, .pill-btn::before, .piece-btn::before, .choice-btn::before, .check-btn::before,
+.wm-name::before, .node-disc::before, .level::before, .outfit::before {
   content:""; position:absolute; z-index:-1; inset:0 0 var(--lip); border-radius:calc(var(--r) - var(--line-w));
   background:
-    linear-gradient(105deg, #fff0 24%, var(--shine) 24% 44%, #fff0 44% 50%, var(--shine) 50% 56%, #fff0 56%),
     linear-gradient(#ffffff40, #fff0 55%), var(--face);
   box-shadow:inset 0 0 0 var(--line-w) var(--rim);
 }
 
 /* Vit text med mörk kant på färgade knappar */
-.game-btn, .big-btn, .pill-btn, .wm-name, .node-disc, .level-num, .level-name {
+.big-btn, .pill-btn, .wm-name, .node-disc, .level-num, .level-name {
   color:#FFFDF2; -webkit-text-stroke:3.5px var(--out); paint-order:stroke fill;
 }
 .big-btn { -webkit-text-stroke-width:5px; padding-top:0 !important; }
 
 /* Färgerna */
-.game-btn.green, .big-btn, .check-btn { --face:#1FB573; }
-.game-btn.blue, .big-btn.next, .check-btn.next, .round-btn { --face:#2E9BFF; }
-.game-btn.gold { --face:#FBAE1C; }
-.game-btn.purple { --face:#8B45E8; }
+.big-btn, .check-btn { --face:#1FB573; }
+.big-btn.next, .check-btn.next, .round-btn { --face:#2E9BFF; }
 .pill-btn { --face:#8E95A3; }
 .pill-btn.on { --face:#8B45E8; }
 .round-btn { color:#FFFDF2; }
@@ -752,13 +766,12 @@ body * { text-shadow:none !important; }
 .node-disc { --face:var(--w-node); }
 
 /* Vita knappar och kort */
-.big-btn.alt, .piece-btn, .choice-btn, .mode, .outfit, .node.locked .node-disc {
-  --face:#FFFFFF; --rim:#E4F1FC; --shine:#fff0; color:var(--ink); -webkit-text-stroke-width:0;
+.big-btn.alt, .piece-btn, .choice-btn, .outfit, .node.locked .node-disc {
+  --face:#FFFFFF; --rim:#E4F1FC; color:var(--ink); -webkit-text-stroke-width:0;
 }
-.end-btns.map-first #toStartBtn { --face:#1FB573; --rim:#ffffff73; --shine:#ffffff38; color:#FFFDF2; -webkit-text-stroke-width:5px; }
-.end-btns.map-first #againBtn { --face:#FFFFFF; --rim:#E4F1FC; --shine:#fff0; color:var(--ink); -webkit-text-stroke-width:0; }
+.end-btns.map-first #toStartBtn { --face:#1FB573; --rim:#ffffff73; color:#FFFDF2; -webkit-text-stroke-width:5px; }
+.end-btns.map-first #againBtn { --face:#FFFFFF; --rim:#E4F1FC; color:var(--ink); -webkit-text-stroke-width:0; }
 .choice-btn.chosen { --face:#BFE0FF; --out:#0F5DB0; --rim:#fff; }
-.mode.active { --out:var(--accent); }
 .outfit.worn { --out:#0B7A4A; }
 .outfit.wanted { --out:var(--accent); }
 
@@ -767,7 +780,6 @@ body * { text-shadow:none !important; }
 .piece-btn { --r:26px; --pb:8px; }
 .choice-btn { --pb:8px; --lip:6px; }
 .level { --r:30px; --pb:16px; --lip:9px; }
-.mode { --r:28px; --pb:16px; }
 .outfit { --r:28px; --pb:14px; }
 .check-btn { --lip:10px; --line-w:4px; }
 .win-card .big-btn, .welcome-card .big-btn { --lip:10px; --line-w:4px; }
@@ -776,24 +788,24 @@ body * { text-shadow:none !important; }
 .node.exam .node-disc { --r:2.6cqw; }
 
 /* Tryck: knappen sjunker ner */
-.game-btn:active, .big-btn:active, .round-btn:active, .pill-btn:active, .piece-btn:active, .choice-btn:active, .check-btn:active,
-.wm-place:active .wm-name, .node:active .node-disc, .level:active, .mode:active, .outfit:active { --lip:3px; transform:translateY(4px) !important; }
+.big-btn:active, .round-btn:active, .pill-btn:active, .piece-btn:active, .choice-btn:active, .check-btn:active,
+.wm-place:active .wm-name, .node:active .node-disc, .level:active, .outfit:active { --lip:3px; transform:translateY(4px) !important; }
 .node:active .node-disc { --lip:.3cqw; }
-div.game-btn:active { --lip:7px; transform:none !important; }      /* Kattpengarna är ingen knapp */
 
 /* Raden i kartans topp */
-.map-head .game-btn {
-  flex:none; height:62px; padding:0 8px; display:flex; align-items:center; justify-content:center; gap:7px; white-space:nowrap;
-  font-size:20px; font-weight:900; font-variant-numeric:tabular-nums;
-}
-.map-head .game-btn svg, .node-disc svg, .round-btn svg, .check-btn svg, .wm-name svg { overflow:visible; filter:drop-shadow(1.2px 0 var(--out)) drop-shadow(-1.2px 0 var(--out)) drop-shadow(0 1.2px var(--out)) drop-shadow(0 -1.2px var(--out)); }
+.node-disc svg, .round-btn svg, .check-btn svg, .wm-name svg { overflow:visible; filter:drop-shadow(1.2px 0 var(--out)) drop-shadow(-1.2px 0 var(--out)) drop-shadow(0 1.2px var(--out)) drop-shadow(0 -1.2px var(--out)); }
 .node.locked .node-disc svg { filter:none; }
-.map-head .game-btn svg { width:25px; height:25px; flex:none; }
-.map-head .game-btn .coin { width:32px; height:32px; }
-.map-head .game-btn.news::after { top:-10px; right:-4px; }
-@media (max-width:1060px) and (orientation:landscape) {
-  .map-head .game-btn { font-size:17px; gap:5px; padding-left:4px; padding-right:4px; }
-  .map-head .game-btn svg { width:20px; height:20px; }
+/* Kattpengarna är bara text, ingen knapp */
+.map-coins { display:flex; align-items:center; gap:8px; margin-top:10px; white-space:nowrap; color:var(--sky-ink); font-size:26px; font-weight:900; font-variant-numeric:tabular-nums; }
+.map-coins .coin { width:42px; height:42px; }
+/* Ikonknapparna längst upp till höger */
+.map-btns { position:absolute; z-index:1; display:flex; gap:12px; top:max(20px, env(safe-area-inset-top)); right:max(24px, env(safe-area-inset-right)); }
+.map-btns .round-btn { width:70px; height:70px; }
+.map-btns .round-btn svg { width:36px; height:36px; }
+.map-btns .grey { --face:#7C879E; }
+.map-btns .purple { --face:#8B45E8; }
+#wardrobeBtn.news::after {   /* prick när något nytt går att köpa */
+  content:""; position:absolute; top:-6px; right:-4px; width:20px; height:20px; border-radius:50%; background:#EF476F; border:3px solid #fff;
 }
 
 /* Klockmästare: Miso flyger förbi överst i popupen */

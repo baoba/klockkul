@@ -1,9 +1,11 @@
 // Nätverk först, cache som reserv – så appen fungerar offline men alltid hämtar nyaste versionen när det går.
-const CACHE = 'klockkul-v73';
+const CACHE = 'klockkul-v102';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'dela.js', 'garderob.js', 'varldar.js', 'manifest.webmanifest',
   'kartor/klippkullarna.jpg', 'kartor/molntopparna.jpg', 'kartor/glitterfallen.jpg', 'kartor/soloknen.jpg',
   'kartor/svampgruvorna.jpg', 'kartor/lavatrasket.jpg', 'kartor/blomoarna.jpg', 'kartor/stjarnvarlden.jpg', 'kartor/varldskartan.jpg',
-  'ikoner/mynt.png', 'ikoner/jetpack.png', 'ikoner/star.png', 'ikoner/icon-512.png', 'ikoner/apple-touch-icon.png', 'mascot/miso_flyger.png', 'mascot/staende.png', 'mascot/neutral.png', 'mascot/glad.png', 'mascot/fundersam.png', 'mascot/hoppar.png',
+  'ikoner/mynt.png', 'ikoner/jetpack.png', 'ikoner/star.png', 'ikoner/minutvisaren.png', 'ikoner/hela-klockan.png', 'ikoner/digital-tid.png',
+  'ikoner/minutvisaren-1.png', 'ikoner/minutvisaren-2.png', 'ikoner/minutvisaren-3.png', 'ikoner/minutvisaren-4.png', 'ikoner/minutvisaren-5.png', 'ikoner/minutvisaren-6.png',
+  'ikoner/star-silver.png', 'ikoner/star-brons.png', 'ikoner/icon-512.png', 'ikoner/apple-touch-icon.png', 'mascot/miso_flyger.png', 'mascot/staende.png', 'mascot/neutral.png', 'mascot/glad.png', 'mascot/fundersam.png', 'mascot/hoppar.png',
   'mascot/flagga.png', 'mascot/tummeupp_glad.png', 'mascot/tummeupp_cool.png',
   'mascot/neutral_keps.png', 'mascot/fundersam_keps.png', 'mascot/tummeupp_keps.png',
   'mascot/neutral_rymd.png', 'mascot/fundersam_rymd.png', 'mascot/tummeupp_rymd.png',

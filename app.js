@@ -62,17 +62,17 @@ const ROUND_LENGTH = 10;          // klockslag per omgång
 const MIX_EASIER = 0.4;           // andel tider från lättare nivåer (nivå 2+)
 
 const LEVELS = [
-  { id: 1, name: 'Hela och halva',      ex: 'halv tre',        minutes: [0, 30],          color: '#06C493' },
-  { id: 2, name: 'Fem och tio',         ex: 'tio minuter i fyra',      minutes: [5, 55, 10, 50],  color: '#118AB2' },
-  { id: 3, name: 'Kvart och tjugo',     ex: 'kvart över sex',  minutes: [15, 45, 20, 40], color: '#8338EC' },
-  { id: 4, name: 'Fem minuter i och över halv', ex: 'fem minuter i halv åtta', minutes: [25, 35],         color: '#EF476F' },
+  { id: 1, name: 'Hela och halva',      ex: 'halv tre',        minutes: [0, 30], show: 150 },
+  { id: 2, name: 'Fem och tio',         ex: 'tio minuter i fyra',      minutes: [5, 55, 10, 50], show: 230 },
+  { id: 3, name: 'Kvart och tjugo',     ex: 'kvart över sex',  minutes: [15, 45, 20, 40], show: 375 },
+  { id: 4, name: 'Fem minuter i och över halv', ex: 'fem minuter i halv åtta', minutes: [25, 35], show: 445 },
 ];
 
 
 const MEDALS = [
-  { min: 1,   emoji: '<span class="star"></span>', name: 'Guldstjärna' },      // full pott (30 av 30, 18 av 18). Bilden är ikoner/star.png
-  { min: .66, emoji: '🥈', name: 'Silver' },    // andel av högsta möjliga: 20 av 30, 12 av 18
-  { min: 0,   emoji: '🥉', name: 'Brons' },
+  { min: 1,   emoji: '<span class="star"></span>', name: 'Guldstjärna' },      // full pott (30 av 30). Bilderna ligger i ikoner/
+  { min: .66, emoji: '<span class="star silver"></span>', name: 'Silverstjärna' },    // andel av högsta möjliga: 20 av 30
+  { min: 0,   emoji: '<span class="star brons"></span>', name: 'Bronsstjärna' },
 ];
 const medalFor = (score, max) => MEDALS.find(m => score / max >= m.min);
 
@@ -102,6 +102,15 @@ const store = (() => {
 if (!store.dela3levels) {                 // Grundläggande (förr Dela klockan) gick från 4 till 3 nivåer
   ['dela-1', 'dela-2', 'dela-3', 'dela-4'].forEach(k => delete store.best[k]);
   store.dela3levels = true;
+}
+if (!store.dela6levels) {                 // Nivå 4 med alla minutvisarens lägen blev nivå 6
+  if (store.best['dela-4'] !== undefined) { store.best['dela-6'] = store.best['dela-4']; delete store.best['dela-4']; }
+  store.dela6levels = true;
+}
+if (!store.tenPerLevel) {                 // Banorna gick från 6 till 10 uppgifter: räkna om, så att stjärnor och tank ser likadana ut
+  Object.keys(store.best).filter(k => /^w\d/.test(k)).forEach(k => { store.best[k] = Math.round(store.best[k] * 30 / 18); });
+  Object.keys(store.fuel).forEach(w => { store.fuel[w] = store.fuel[w] >= 70 ? 120 : Math.round(store.fuel[w] * 100 / 60); });
+  store.tenPerLevel = true;
 }
 if (!store.unlocked) {                    // Kläder som redan var upplåsta innan världarna fanns förblir det
   const passed = Object.values(store.best).filter(s => s >= 20).length;
@@ -646,31 +655,59 @@ function endRound() {
 /* =====================================================================
    Träna fritt
    ===================================================================== */
-function renderStart() {
-  $$('[data-stars]').forEach(e => e.textContent = starBalance());
-  $$('.mode').forEach(b => b.classList.toggle('active', b.dataset.mode === store.mode));
+// Ett val i taget: först spelet, sedan nivån. Varje spel har sin egen färg som följer med till nivåerna.
+const TRAIN = [
+  { mode: 'dela',    name: 'Minutvisaren',   color: '#06B383', pic: 'minutvisaren', say: () => minuteWordsHTML(minutePhrase(50)) },
+  { mode: 'ord',     name: 'Hela klockan',   color: '#8338EC', pic: 'hela-klockan', say: () => wordsHTML(375, false) },
+  { mode: 'digital', name: 'Digital tid',    color: '#118AB2', pic: 'digital-tid',  say: () => digitalHTML(705, true) },
+];
+let trainStep = 1;
 
-  const lv = $('#levels');
-  lv.innerHTML = '';
-  // Korten fyller alltid hela bredden, oavsett antal nivåer
-  const n = levelsFor(store.mode).length;
-  lv.style.setProperty('--cols', n);
-  lv.style.setProperty('--pcols', n === 3 ? 3 : 2);
-  levelsFor(store.mode).forEach(l => {
-    const best = store.best[`${store.mode}-${l.id}`];
-    const medal = best !== undefined ? medalFor(best, ROUND_LENGTH * 3) : null;
+function openTraining(step) {
+  trainStep = step;
+  showScreen('start');
+}
+
+// Liten ritad klocka till nivåkorten som inte har någon egen bild än. t = tid i minuter
+function miniClock(t) {
+  const at = (m, r) => [r * Math.sin(m * Math.PI / 30), -r * Math.cos(m * Math.PI / 30)].map(x => x.toFixed(1)).join(' ');
+  const hand = (m, r, w, color) => `<path d="M0 0L${at(m, r)}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+  let s = '<circle r="46" fill="#fff" stroke="#12304A" stroke-width="5"/>';
+  for (let m = 0; m < 60; m += 5) s += `<path d="M${at(m, m % 15 ? 37 : 34)}L${at(m, 40)}" stroke="#12304A" stroke-width="${m % 15 ? 2 : 3.5}" stroke-linecap="round"/>`;
+  s += hand(t / 12, 22, 8, '#FF9F1C') + hand(t % 60, 33, 6, '#4185F3') + '<circle r="5" fill="#12304A"/>';
+  return `<svg class="mini-clock" viewBox="-50 -50 100 100" aria-hidden="true">${s}</svg>`;
+}
+
+const levelPicture = l => store.mode === 'dela' ? `<img class="mini-clock" src="ikoner/minutvisaren-${l.id}.png" alt="">`
+  : store.mode === 'digital' ? `<span class="mini-digital">${digitalHTML(l.show, false)}</span>` : miniClock(l.show);
+
+function renderStart() {
+  const game = TRAIN.find(x => x.mode === store.mode), first = trainStep === 1;
+  $('#trainGame').textContent = first ? '' : game.name;
+  $('#trainTitle').textContent = first ? 'Vad vill du träna på?' : 'Välj nivå';
+  const box = $('#trainCards');
+  box.className = first ? 'train-games' : levelsFor(store.mode).length > 4 ? 'levels six' : 'levels';
+  box.innerHTML = '';
+  const card = (color, html, tap) => {
     const b = document.createElement('button');
     b.className = 'level';
-    b.style.setProperty('--face', l.color);
-    b.innerHTML = `
-      <span class="level-num">${l.id}</span>
+    b.style.setProperty('--face', color);
+    b.innerHTML = html;
+    b.onclick = tap;
+    box.appendChild(b);
+  };
+  if (first) TRAIN.forEach(x => card(x.color, `<img class="mini-clock" src="ikoner/${x.pic}.png" alt="">
+      <span class="level-name">${x.name}</span>
+      <span class="train-say">${x.say()}</span>`,
+    () => { store.mode = x.mode; save(); openTraining(2); }));
+  else levelsFor(store.mode).forEach(l => {
+    const best = store.best[`${store.mode}-${l.id}`];
+    card(game.color, `<span class="level-num">${l.id}</span>
+      ${levelPicture(l)}
       <span class="level-name">${l.name}</span>
-      <span class="level-ex">”${l.ex}”</span>
-      <span class="level-best">${medal ? `${medal.emoji} ${best} KP` : 'Ny!'}</span>`;
-    b.onclick = () => startRound(l.id);
-    lv.appendChild(b);
+      ${best === undefined ? '' : `<span class="level-medal">${medalFor(best, ROUND_LENGTH * 3).emoji}</span>`}`,
+    () => startRound(l.id));
   });
-
 }
 
 // Lämna spelet: tillbaka till kartan, eller till övningarna om man tränade fritt
@@ -738,7 +775,6 @@ function init() {
   initMascots();
   buildClock();
 
-  $$('.mode').forEach(b => b.onclick = () => { store.mode = b.dataset.mode; save(); renderStart(); });
   $('#homeBtn').onclick = leaveRound;
   $('#doneBtn').onclick = check;
   $('#revealBtn').onclick = reveal;
@@ -747,18 +783,30 @@ function init() {
   $('#h24Toggle').onclick = () => { store.show24 = !store.show24; save(); applyMinuteRing(); };
   $('#minToggle').onclick = () => { store.showMinutes = !store.showMinutes; save(); applyMinuteRing(); };
   $('#againBtn').onclick = () => G.world ? startWorldRound(G.world, G.level) : startRound(G.level);
+  let leaveWardrobe = openMap;
   $('#wardrobeBtn').onclick = openWardrobe;
-  $('#start .mascot-slot').onclick = openWardrobe;
+  $('#start .mascot-slot').onclick = () => { openWardrobe(); leaveWardrobe = () => { leaveWardrobe = openMap; showScreen('start'); }; };
   $('#outfitGoBtn').onclick = () => { closeOutfitNews(); openWardrobe(); };
   $('#outfitLaterBtn').onclick = closeOutfitNews;
-  $('#wardrobeHomeBtn').onclick = () => openMap();
+  $('#wardrobeHomeBtn').onclick = () => leaveWardrobe();
   $('#buyBtn').onclick = buyOutfit;
   $('#toStartBtn').onclick = leaveRound;
-  $('#trainBtn').onclick = () => showScreen('start');
+  // Startskärmen. Första gången visas världskartan, sedan går man direkt till världen där Miso är.
+  const openHome = () => {
+    $('#homeAdventureBtn').textContent = adventureStarted() ? 'Fortsätt äventyret' : 'Börja äventyret';
+    showScreen('home');
+  };
+  $('#homeAdventureBtn').onclick = () => {
+    if (!adventureStarted()) return openWorlds();
+    openMap(store.world);
+    showWelcome();               // om appen stängdes mitt i flygturen
+  };
+  $('#homeTrainBtn').onclick = () => openTraining(1);
+  $('#menuBtn').onclick = openHome;
   $('#worldsBtn').onclick = openWorlds;
   addEventListener('resize', centerWorlds);
-  $('#worldsHomeBtn').onclick = () => openMap();
-  $('#trainHomeBtn').onclick = () => openMap();
+  $('#worldsHomeBtn').onclick = () => adventureStarted() ? openMap() : openHome();
+  $('#trainBackBtn').onclick = () => trainStep === 1 ? openHome() : openTraining(1);
   $('#flyBtn').onclick = flyToNext;
   $('#tankGauge').onclick = tapTank;
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#tankGauge')) closeTankTip(); });
@@ -770,8 +818,8 @@ function init() {
   WORLDS.filter(w => w.ready && w.id <= store.world + 1).forEach(w => { new Image().src = w.img; });   // så att bytet av karta går direkt
 
   fillIfDone(store.world);       // sparat innan provet blev låst
-  openMap(store.world);
-  showWelcome();                 // första gången, eller om appen stängdes mitt i flygturen
+  viewWorld = store.world;
+  openHome();
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});

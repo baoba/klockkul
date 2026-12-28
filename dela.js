@@ -1,20 +1,21 @@
 'use strict';
 
 /* =====================================================================
-   SPELLÄGET "GRUNDLÄGGANDE" (heter "dela" i koden och i sparad data)
+   SPELLÄGET "MINUTVISAREN" (heter "dela" i koden och i sparad data)
    Lär ut hel, halv, kvart och tre kvart som delar av ett varv – utan siffror.
    Nivå 1 och 3: dra minutvisaren och fyll klockan.
    Nivå 2: pussla ihop bitar till rätt mängd.
-   Nivå 4: ställ bara minutvisaren på alla tolv uttryck (kvart över, fem minuter i halv …).
+   Nivå 4–6: ställ bara minutvisaren (fem minuter över, tio minuter i, fem minuter i halv …).
    ===================================================================== */
 
 const DELA_LEVELS = [
-  { id: 1, name: 'Hel, halv och kvart', ex: 'tre kvart',             color: '#06C493' },
-  { id: 2, name: 'Pussla bitar',        ex: 'en timme av kvartar',   color: '#8338EC' },
-  { id: 3, name: 'Var som helst',       ex: 'en kvart från pricken', color: '#EF476F' },
-  { id: 4, name: 'Minutvisaren',        ex: 'tio minuter över',      color: '#118AB2' },
+  { id: 1, name: 'Hel, halv och kvart', ex: 'tre kvart' },
+  { id: 2, name: 'Pussla bitar',        ex: 'en timme av kvartar' },
+  { id: 3, name: 'Var som helst',       ex: 'en kvart från pricken' },
+  { id: 4, name: 'Över och i',          ex: 'fem minuter över',             hands: [5, 10, 15, 20, 40, 45, 50, 55] },
+  { id: 5, name: 'Runt halv',           ex: 'fem minuter i halv',            hands: [20, 25, 30, 35, 40] },
+  { id: 6, name: 'Alla lägen',          ex: 'tio minuter i', hands: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55] },
 ];
-const MINUTE_LEVEL = 4;
 
 const AMOUNT = { 60: 'en hel timme', 30: 'en halvtimme', 15: 'en kvart', 45: 'tre kvart' };
 const PIECE_NAME = { 30: ['halvtimme', 'halvtimmar'], 15: ['kvart', 'kvartar'] };
@@ -45,16 +46,22 @@ function delaMakeTask(level) {
   return fillTask(Math.random() < 0.15 ? 60 : pick([15, 30, 45]), start);
 }
 
-// Minutvisaren: tio av de tolv uttrycken i slumpad ordning, aldrig samma två gånger i en omgång
-function minuteQueue() {
-  const all = Array.from({ length: 12 }, (_, i) => i * 5);
-  for (let i = all.length - 1; i > 0; i--) { const j = rand(i + 1); [all[i], all[j]] = [all[j], all[i]]; }
-  return all.slice(0, ROUND_LENGTH).map(m => ({ kind: 'hand', target: m, key: `h${m}` }));
+// Minutvisaren: nivåns lägen i slumpad ordning. Alla kommer en gång innan något upprepas, och aldrig samma två gånger i rad
+function minuteQueue(hands) {
+  const q = [];
+  while (q.length < ROUND_LENGTH) {
+    const deck = [...hands];
+    for (let i = deck.length - 1; i > 0; i--) { const j = rand(i + 1); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    if (deck[0] === q[q.length - 1]) deck.push(deck.shift());
+    q.push(...deck);
+  }
+  return q.slice(0, ROUND_LENGTH).map(m => ({ kind: 'hand', target: m, key: `h${m}` }));
 }
 const minutePhrase = m => m === 0 ? 'hel' : timeParts(m)[0];
 
 function delaQueue(level) {
-  if (level === MINUTE_LEVEL) return minuteQueue();
+  const { hands } = DELA_LEVELS[level - 1];
+  if (hands) return minuteQueue(hands);
   const q = [];
   while (q.length < ROUND_LENGTH) {
     const t = delaMakeTask(level);

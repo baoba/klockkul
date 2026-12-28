@@ -3,7 +3,7 @@
 /* =====================================================================
    VÄRLDARNA – kartan, banorna, tanken och jetpacken
 
-   Varje värld har sex banor med sex uppgifter. De öppnas i tur och ordning.
+   Varje värld har sex banor med tio uppgifter. De öppnas i tur och ordning.
    Den sista är ett prov.
 
    Kattpengar: 3/2/1 per uppgift. En bana som redan har guldstjärna ger 1 per rätt svar.
@@ -14,10 +14,10 @@
    Ny värld: fyll i levels och kartan (img, sky, plates, trails = stigen mellan banorna, i % av kartan) och sätt ready: true.
    ===================================================================== */
 
-const WORLD_ROUND = 6;            // uppgifter per bana
-const TANK = 70;                  // KP som behövs för att fylla tanken (högst 108 i en värld)
-const TANK_WAIT = 60;             // så långt når tanken innan alla banor är klara
-const REPEATS = 2;                // så många av de sex uppgifterna kommer från tidigare världar
+const WORLD_ROUND = 10;           // uppgifter per bana
+const TANK = 120;                 // KP som behövs för att fylla tanken (högst 180 i en värld)
+const TANK_WAIT = 100;            // så långt når tanken innan alla banor är klara
+const REPEATS = 3;                // så många av de tio uppgifterna kommer från tidigare världar
 const EXAM = 6;                   // sista banan är provet
 
 /* ---------- Uppgifter ---------- */
@@ -26,6 +26,7 @@ const EXAM = 6;                   // sista banan är provet
 const T = {
   fill:   (...amounts) => () => ({ mode: 'dela', ...fillTask(pick(amounts), 0) }),
   amount: (...amounts) => () => { const f = fillTask(pick(amounts), 0); return { mode: 'dela', ...f, read: true, key: 'r' + f.key }; },
+  hand:   (...minutes) => () => { const m = pick(minutes); return { mode: 'dela', kind: 'hand', target: m, key: 'h' + m }; },   // ställ bara långa visaren
   puzzle: () => ({ mode: 'dela', ...delaMakeTask(2) }),
   start:  () => ({ mode: 'dela', ...delaMakeTask(3) }),
   set:    (...minutes) => () => { const t = rand(12) * 60 + pick(minutes); return { mode: 'ord', t, pm: false, key: 's' + t }; },
@@ -79,9 +80,9 @@ const WORLDS = [
       [[38, 19.3], [44, 20], [49, 22.8], [54, 23], [60, 20.3]],
     ],
     levels: [
-      { name: 'Hel och halv',    ex: 'en halvtimme',          tasks: [T.fill(60, 30), T.amount(60, 30)] },
-      { name: 'En kvart',        ex: 'en kvart',              tasks: [T.fill(15), T.amount(15), T.fill(15, 30, 60), T.amount(15, 30, 60)] },
-      { name: 'Tre kvart',       ex: 'tre kvart',             tasks: [T.fill(45), T.amount(45), T.fill(15, 30, 45, 60), T.amount(15, 30, 45, 60)] },
+      { name: 'Hel och halv',    ex: 'en halvtimme',          tasks: [T.fill(60, 30), T.amount(60, 30), T.hand(0, 30)] },
+      { name: 'En kvart',        ex: 'en kvart',              tasks: [T.fill(15), T.amount(15), T.hand(15), T.fill(15, 30, 60), T.amount(15, 30, 60), T.hand(0, 15, 30)] },
+      { name: 'Tre kvart',       ex: 'tre kvart',             tasks: [T.fill(45), T.amount(45), T.hand(45), T.fill(15, 30, 45, 60), T.amount(15, 30, 45, 60), T.hand(0, 15, 30, 45)] },
       { name: 'Pussla bitar',    ex: 'en timme av kvartar',   tasks: [T.puzzle] },
       { name: 'Var som helst',   ex: 'en kvart från pricken', tasks: [T.start] },
       { name: 'Provet',          ex: 'lite av allt',          tasks: [T.amount(15, 45), T.fill(15, 30, 45), T.puzzle, T.puzzle, T.start, T.start] },
@@ -256,7 +257,7 @@ const worldById = id => WORLDS[id - 1];
 const worldBest = (w, l) => store.best[`w${w}-${l}`];
 const levelOpen = (w, l) => w <= store.world && (l === 1 || worldBest(w, l) !== undefined || worldBest(w, l - 1) !== undefined);
 const hasGold = (w, l) => worldBest(w, l) !== undefined && medalFor(worldBest(w, l), WORLD_ROUND * 3).name === 'Guldstjärna';
-const hasSilver = (w, l) => worldBest(w, l) !== undefined && medalFor(worldBest(w, l), WORLD_ROUND * 3).name !== 'Brons';
+const hasSilver = (w, l) => worldBest(w, l) !== undefined && medalFor(worldBest(w, l), WORLD_ROUND * 3).name !== 'Bronsstjärna';
 const silversInWorld = w => [1, 2, 3, 4, 5, 6].filter(l => hasSilver(w, l)).length;
 const fuelIn = w => store.fuel[w] || 0;
 const worldDone = w => [1, 2, 3, 4, 5, 6].every(l => worldBest(w, l) !== undefined);
@@ -281,14 +282,14 @@ function shuffle(list) {
 
 function worldQueue(w, l) {
   const tasks = worldById(w).levels[l - 1].tasks;
-  let makers;
-  if (l === EXAM) makers = shuffle(tasks);                       // en av varje
+  let makers = [];
+  if (l === EXAM) while (makers.length < WORLD_ROUND) makers.push(...shuffle(tasks).slice(0, WORLD_ROUND - makers.length));   // en av varje, sedan ett varv till
   else {
     makers = Array.from({ length: WORLD_ROUND }, (_, i) => tasks[i % tasks.length]);
     if (w > 1) {
       // Repetition från tidigare världar, men aldrig som första uppgift
       const earlier = WORLDS.slice(0, w - 1).flatMap(x => x.levels.slice(0, EXAM - 1).flatMap(y => y.tasks));
-      shuffle([1, 2, 3, 4, 5]).slice(0, REPEATS).forEach(i => { makers[i] = pick(earlier); });
+      shuffle(makers.map((_, i) => i).slice(1)).slice(0, REPEATS).forEach(i => { makers[i] = pick(earlier); });
     }
   }
   const q = [];
@@ -470,7 +471,7 @@ function celebrateWorld() {
 const place = (e, [x, y]) => { e.style.left = x + '%'; e.style.top = y + '%'; };
 
 /* Gula pilen med Misos huvud. Den står ovanför banan den pekar på, eller bredvid
-   om den annars skulle täcka en annan bana, knapparna till vänster eller hamna utanför kartan. */
+   om den annars skulle täcka en annan bana, knapparna uppe till höger eller hamna utanför kartan. */
 const PIN_AWAY = 15.5, PIN_ROOM = 11;      // avstånd till banan och till andra banor (% av kartan)
 const PIN_SIDES = [{ x: 0, y: -1, turn: 0 }, { x: -1, y: 0, turn: -90 }, { x: 1, y: 0, turn: 90 }];
 function pinSide(plates, level) {
@@ -478,7 +479,7 @@ function pinSide(plates, level) {
   const spot = s => [nx + s.x * PIN_AWAY, ny + s.y * PIN_AWAY];
   const free = s => {
     const [x, y] = spot(s);
-    return y > 8 && x > 17 && x < 92 && plates.every(([a, b], i) => i === level - 1 || Math.hypot(a - x, b - y) > PIN_ROOM);
+    return y > 8 && x > 17 && x < 92 && !(x > 58 && y < 21) && plates.every(([a, b], i) => i === level - 1 || Math.hypot(a - x, b - y) > PIN_ROOM);
   };
   return PIN_SIDES.find(free) || PIN_SIDES[0];
 }
@@ -620,11 +621,43 @@ function renderTank(message) {
 // Var världarna ligger på bilden: mitten x, mitten y, bredd, höjd (i % av bilden)
 const WORLD_SPOTS = [[16, 50, 24, 30], [28, 25, 22, 32], [71.5, 27, 22, 38], [84, 50, 22, 26], [50, 83, 23, 32], [76, 81, 25, 34], [26, 80, 24, 32], [50, 17, 22, 27]];
 
+// Molnen som döljer låsta världar: ellipser (mitten x, y, radie x, y) på en yta som är 1400 × 787
+const WORLD_CLOUDS = [[],
+  [[385, 165, 165, 105], [465, 285, 105, 80], [245, 200, 30, 45]],
+  [[1010, 195, 165, 145], [1215, 175, 45, 50], [862, 255, 30, 60]],
+  [[1270, 400, 160, 140], [1090, 410, 95, 50], [1290, 285, 120, 45]],
+  [[675, 670, 225, 125], [480, 765, 60, 35], [880, 765, 60, 35], [800, 552, 45, 18]],
+  [[1110, 640, 215, 165], [915, 540, 55, 45], [1290, 725, 80, 60]],
+  [[410, 565, 90, 62], [220, 640, 112, 78], [430, 690, 52, 34], [400, 525, 75, 25], [305, 700, 45, 25]],
+  [[700, 138, 135, 82]],
+];
+function cloudsHTML() {
+  const back = [], front = [];
+  WORLD_CLOUDS.forEach((areas, i) => {
+    if (i < store.world) return;
+    areas.forEach(([cx, cy, rx, ry]) => {
+      for (let row = 0, y = -ry; y <= ry; y += 38, row++) for (let x = -rx + (row % 2) * 26; x <= rx; x += 52) {
+        if ((x / rx) ** 2 + (y / ry) ** 2 > 1.02) continue;
+        const slump = k => Math.abs(Math.sin((cx + x) * 12.9 + (cy + y) * 78.2 + k) * 43758.5) % 1;   // samma "slump" varje gång
+        const px = cx + x + slump(1) * 26 - 13, py = cy + y + slump(2) * 20 - 10;
+        back.push([px, py, 44 + slump(3) * 14]);                       // tätt lager som döljer
+        if (slump(4) > .45) front.push([px, py - 6, 22 + slump(5) * 26]);   // ljusa tussar som ger form
+      }
+    });
+  });
+  const dots = (list, fill) => list.sort((a, b) => a[1] - b[1]).map(([x, y, r]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}"/>`).join('');
+  const layer = (name, inner) => `<svg class="wm-clouds ${name}" viewBox="0 0 1400 787" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="tuss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#F1F4FF" stop-opacity=".85"/><stop offset="1" stop-color="#C6D0F0" stop-opacity="0"/></linearGradient></defs>${inner}</svg>`;
+  return layer('back', dots(back, '#BCC8EC')) + layer('front', dots(front, 'url(#tuss)'));
+}
+
+const adventureStarted = () => store.landed > 0;
+
 function openWorlds() {
   showScreen('worlds');
-  $('#wmText').textContent = store.world === 1 ? 'Här är alla världar vi ska besöka!' : 'Vart ska vi åka?';
+  $('#wmText').textContent = !adventureStarted() ? `Tryck på ${worldById(1).name} så börjar vi!` : store.world === 1 ? 'Vad finns under molnen? Det får vi snart se!' : 'Vart ska vi åka?';
   const box = $('#wmPlaces');
-  box.innerHTML = '';
+  box.innerHTML = cloudsHTML();
   WORLDS.forEach(x => {
     const open = x.id <= store.world, b = document.createElement('button'), [px, py, bw, bh] = WORLD_SPOTS[x.id - 1];
     b.className = 'wm-place' + (open ? '' : ' locked');
@@ -632,7 +665,7 @@ function openWorlds() {
     b.setAttribute('aria-label', `Värld ${x.id}, ${x.name}${open ? '' : ', låst'}`);
     b.innerHTML = `<span class="wm-name">${open ? '' : LOCK}${x.name}</span>`;
     b.onclick = () => {
-      if (open) return openMap(x.id);
+      if (open) { openMap(x.id); showWelcome(); return; }
       $('#wmText').textContent = x.id === store.world + 1 ? `Klara alla banor i ${worldById(store.world).name} så flyger vi till ${x.name}!`
         : `${x.name} ligger längre bort. Vi tar en värld i taget!`;
       b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
@@ -660,14 +693,9 @@ function centerWorlds() {
 
 /* ---------- Kortet innan man startar en bana ---------- */
 function openLevelCard(l) {
-  const w = viewWorld, L = worldById(w).levels[l - 1], best = worldBest(w, l), exam = l === EXAM;
+  const w = viewWorld, L = worldById(w).levels[l - 1], exam = l === EXAM;
   $('#levelCardNum').textContent = exam ? `Värld ${w}` : `Bana ${w}-${l}`;
   $('#levelCardName').textContent = L.name;
-  $('#levelCardEx').textContent = exam ? 'Lite av allt i världen' : `”${L.ex}”`;
-  $('#levelCardMedal').innerHTML = best === undefined ? '' : medalFor(best, WORLD_ROUND * 3).emoji;
-  $('#levelCardInfo').innerHTML = hasGold(w, l) ? `Du har redan guldstjärnan här. Nu ger varje rätt svar 1 KP ${COIN}`
-    : exam && !tankFull(w) && w === store.world ? 'Klara provet så blir tanken full!'
-    : `Samla upp till ${WORLD_ROUND * 3} KP ${COIN}`;
   $('#levelPlayBtn').onclick = () => { closeLevelCard(); startWorldRound(w, l); };
   $('#levelCard').classList.remove('hidden');
 }
@@ -686,7 +714,7 @@ function endWorldRound() {
   $('#endTankText').textContent = full
     ? (w === 1 ? 'Jetpacken är vår!' : w === WORLDS.length ? 'Du är en klockmästare!' : 'Tanken är full!')
     : fuelIn(w) >= TANK_WAIT ? 'Tanken är nästan full! Klara alla banor.' : 'Tanken fylls på!';
-  // Först får man se medaljen, sedan kommer popupen
+  // Först får man se stjärnan, sedan kommer popupen
   if (full) setTimeout(() => { if ($('#end').classList.contains('active')) celebrateWorld(); }, 1800);
 }
 
