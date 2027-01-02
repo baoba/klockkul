@@ -1,6 +1,6 @@
 {
-  "name": "Klockkul",
-  "short_name": "Klockkul",
+  "name": "Misos äventyr: Fast i tidsrymden",
+  "short_name": "Misos äventyr",
   "lang": "sv",
   "start_url": "./",
   "display": "standalone",
@@ -8,7 +8,7 @@
   "background_color": "#DCF0FF",
   "theme_color": "#DCF0FF",
   "icons": [
-    { "src": "ikoner/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "ikoner/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+    { "src": "bilder/ikoner/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "bilder/ikoner/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
   ]
 }

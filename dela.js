@@ -175,7 +175,7 @@ function delaNext(task) {
     if (G.hand === task.target) G.hand = mod(G.hand + 30, 60);
     $('#promptLabel').textContent = 'Ställ minutvisaren på';
     p.innerHTML = minuteWordsHTML(minutePhrase(task.target));
-    say(G.index === 0 ? 'Dra i den långa visaren och tryck sedan på den gröna knappen.' : '', '');
+    say(G.index === 0 ? 'Dra i den långa visaren och tryck sedan på Klar.' : '', '');
   } else if (task.kind === 'fill') {
     $('#promptLabel').textContent = task.start ? 'Börja vid pricken och fyll' : 'Fyll';
     p.innerHTML = `<span class="c-min">${AMOUNT[task.target]}</span>`;

@@ -5,7 +5,7 @@ Lägg tre bilder här, med exakt dessa namn:
 | Fil | Används när |
 |---|---|
 | `staende.png` | Spelvyn, väntar på att barnet ska ställa klockan |
-| `neutral.png` | Garderoben |
+| `neutral.png` | Kakans maskeradbutik |
 | `glad.png` | Rätt svar (studsar) och på start- och slutskärmen |
 | `fundersam.png` | Fel svar (lutar på huvudet, uppmuntrande – inte ledsen) |
 | `tummeupp_glad.png` | Rätt på andra försöket |
@@ -36,9 +36,16 @@ Byt sista meningen för de andra två:
 ## Flygturen
 
 `miso_flyger.png` visas när Miso flyger till nästa värld. Beskuren och förminskad från `original/miso_flyger.png`.
-Myntet, jetpacken och guldstjärnan ligger i mappen `ikoner/`.
+Myntet, jetpacken och guldstjärnan ligger i mappen `bilder/ikoner/`.
 
-## Utstyrslar (Misos garderob)
+## Vännerna
+
+Varje värld har en vän som ska med till maskeraden. Två bilder var: `NAMN-….png` när man kommer dit och `NAMN.png`
+i maskeraddräkten när världen är klar. Beskurna och förminskade från `original/`. Kakan: `kakan-matt.png` och `kakan.png`. Blixten: `blixten-vaken.png` och `blixten.png`.
+
+Introts bilder ligger i `bilder/intro/` och raketens byggsteg i `bilder/raket/`.
+
+## Utstyrslar (till salu i Kakans maskeradbutik)
 
 Utstyrslarna hör till varsin värld, låses upp med silver eller guldstjärna på banor där och köps för Kattpengar (KP).
 Miso har på sig den valda utstyrseln i hela appen. Namn, pris och krav står i `OUTFITS` i `app.js`.

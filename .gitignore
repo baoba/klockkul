@@ -2,7 +2,14 @@
 .DS_Store
 
 # Originalbilder i full storlek – appen använder de nedskalade kopiorna
-mascot/original/
-ikoner/original/
+bilder/mascot/original/
+bilder/ikoner/original/
 bakgrunder/
-kartor/original/
+bilder/kartor/original/
+bilder/knappar/original/
+bilder/logotyp/original/
+bilder/intro/original/
+bilder/butik/original/
+
+# Skisser, hör inte till spelet
+skisser/
